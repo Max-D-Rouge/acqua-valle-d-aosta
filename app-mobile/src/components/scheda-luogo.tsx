@@ -1,7 +1,10 @@
 import { useState } from 'react';
-import { ActivityIndicator, Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, StyleSheet, Text, View } from 'react-native';
 
-import { Spacing, Palette } from '@/constants/theme';
+import { Icona, type NomeIcona } from '@/components/icona';
+import { Pulsante } from '@/components/pulsante';
+import { Scheda } from '@/components/scheda';
+import { Palette } from '@/constants/theme';
 import { cercaInfo, type InfoLuogo } from '@/lib/info-luogo';
 import type { Mezzo } from '@/lib/percorso';
 
@@ -35,6 +38,18 @@ function categoria(l: LuogoMappa): string {
   return grezzo.replace(/_/g, ' ').replace(/^./, (c) => c.toUpperCase());
 }
 
+// Riga con icona e testo; con "apri" si tocca e apre telefono o sito.
+function Dato({ icona, testo, apri }: { icona: NomeIcona; testo: string; apri?: string }) {
+  return (
+    <View style={styles.dato}>
+      <Icona nome={icona} dimensione={18} colore={Palette.testo} />
+      <Text style={[styles.testoDato, apri && styles.link]} onPress={apri ? () => Linking.openURL(apri) : undefined} numberOfLines={icona === 'sito' ? 1 : undefined}>
+        {testo}
+      </Text>
+    </View>
+  );
+}
+
 // Scheda di un luogo toccato sulla mappa (negozio, ristorante, rifugio...): come nelle app di mappe.
 export function SchedaLuogo({ luogo, bottom, onPercorso, onChiudi }: Props) {
   const [info, setInfo] = useState<InfoLuogo | null | undefined>(undefined);
@@ -49,74 +64,35 @@ export function SchedaLuogo({ luogo, bottom, onPercorso, onChiudi }: Props) {
   const vuota = info && !info.indirizzo && !info.orari && !info.telefono && !info.sito;
 
   return (
-    <View style={[styles.scheda, { bottom }]}>
-      <Text style={styles.nome}>{luogo.nome}</Text>
+    <Scheda titolo={luogo.nome} bottom={bottom} onChiudi={onChiudi}>
       <Text style={styles.categoria}>{luogo.libero ? `${luogo.lat.toFixed(5)}, ${luogo.lon.toFixed(5)}` : categoria(luogo)}</Text>
 
       <View style={styles.riga}>
-        <Pressable style={[styles.pulsante, styles.blu]} onPress={() => onPercorso(luogo, 'piedi')}>
-          <Text style={styles.testo}>🚶 A piedi</Text>
-        </Pressable>
-        <Pressable style={[styles.pulsante, styles.blu]} onPress={() => onPercorso(luogo, 'auto')}>
-          <Text style={styles.testo}>🚗 In auto</Text>
-        </Pressable>
+        <Pulsante style={styles.meta} icona="piedi" testo="A piedi" onPress={() => onPercorso(luogo, 'piedi')} />
+        <Pulsante style={styles.meta} icona="auto" testo="In auto" tipo="secondario" onPress={() => onPercorso(luogo, 'auto')} />
       </View>
 
       {info === undefined && !luogo.libero ? (
-        <Pressable style={styles.scuro} onPress={piuInfo} disabled={cerco}>
-          <Text style={styles.testo}>{cerco ? 'Cerco...' : 'Più informazioni'}</Text>
-        </Pressable>
+        <Pulsante testo={cerco ? 'Cerco...' : 'Più informazioni'} tipo="secondario" onPress={piuInfo} disabled={cerco} />
       ) : null}
       {cerco ? <ActivityIndicator /> : null}
       {info === null ? <Text style={styles.nota}>Non riesco a leggere altre informazioni ora. Riprova più tardi.</Text> : null}
       {vuota ? <Text style={styles.nota}>Su OpenStreetMap non ci sono altre informazioni su questo luogo.</Text> : null}
-      {info?.indirizzo ? <Text style={styles.dato}>📍 {info.indirizzo}</Text> : null}
-      {info?.orari ? <Text style={styles.dato}>🕒 {info.orari}</Text> : null}
-      {info?.telefono ? (
-        <Text style={[styles.dato, styles.link]} onPress={() => Linking.openURL(`tel:${info.telefono}`)}>
-          📞 {info.telefono}
-        </Text>
-      ) : null}
-      {info?.sito ? (
-        <Text style={[styles.dato, styles.link]} onPress={() => Linking.openURL(info.sito as string)} numberOfLines={1}>
-          🌐 {info.sito}
-        </Text>
-      ) : null}
+      {info?.indirizzo ? <Dato icona="indirizzo" testo={info.indirizzo} /> : null}
+      {info?.orari ? <Dato icona="orario" testo={info.orari} /> : null}
+      {info?.telefono ? <Dato icona="telefono" testo={info.telefono} apri={`tel:${info.telefono}`} /> : null}
+      {info?.sito ? <Dato icona="sito" testo={info.sito} apri={info.sito} /> : null}
       {info ? <Text style={styles.nota}>Informazioni scritte dagli utenti di OpenStreetMap: possono essere incomplete o non aggiornate.</Text> : null}
-
-      <Pressable onPress={onChiudi}>
-        <Text style={styles.chiudi}>Chiudi</Text>
-      </Pressable>
-    </View>
+    </Scheda>
   );
 }
 
 const styles = StyleSheet.create({
-  scheda: {
-    position: 'absolute',
-    left: Spacing.three,
-    right: Spacing.three,
-    backgroundColor: Palette.superficie,
-    borderRadius: 16,
-    borderLeftWidth: 6,
-    borderLeftColor: '#f59e0b',
-    padding: Spacing.three,
-    gap: 6,
-    shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 6,
-  },
-  nome: { fontSize: 18, fontWeight: '700', color: Palette.secondario },
   categoria: { fontSize: 14, color: Palette.testo },
   riga: { flexDirection: 'row', gap: 8, marginTop: 4 },
-  pulsante: { flex: 1, borderRadius: 12, paddingVertical: 10, alignItems: 'center' },
-  blu: { backgroundColor: Palette.accento },
-  scuro: { backgroundColor: Palette.secondario, borderRadius: 12, paddingVertical: 10, alignItems: 'center', marginTop: 4 },
-  testo: { color: Palette.superficie, fontSize: 15, fontWeight: '700' },
-  dato: { fontSize: 14, color: Palette.secondario },
+  meta: { flex: 1 },
+  dato: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  testoDato: { flex: 1, fontSize: 15, color: Palette.secondario },
   link: { color: Palette.accento, textDecorationLine: 'underline' },
-  nota: { fontSize: 12, color: Palette.testoTenue },
-  chiudi: { color: Palette.pericolo, textAlign: 'center', fontSize: 14, textDecorationLine: 'underline', marginTop: 4 },
+  nota: { fontSize: 13, color: Palette.testoTenue },
 });

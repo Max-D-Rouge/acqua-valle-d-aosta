@@ -1,6 +1,6 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Spacing, Palette } from '@/constants/theme';
+import { Palette, Raggio, Spacing } from '@/constants/theme';
 
 export default function InformazioniScreen() {
   return (
@@ -85,6 +85,6 @@ const styles = StyleSheet.create({
   titolo: { fontSize: 28, fontWeight: '700', color: Palette.secondario },
   sezione: { fontSize: 20, fontWeight: '600', color: Palette.secondario, marginTop: Spacing.three },
   testo: { fontSize: 16, color: Palette.testo, lineHeight: 22 },
-  avviso: { backgroundColor: Palette.avvisoSfondo, borderRadius: 8, padding: Spacing.three },
+  avviso: { backgroundColor: Palette.avvisoSfondo, borderRadius: Raggio.piccolo, padding: Spacing.three },
   avvisoTesto: { color: Palette.avvisoTesto, fontSize: 16, lineHeight: 22 },
 });

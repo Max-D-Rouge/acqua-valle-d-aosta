@@ -44,7 +44,14 @@ export const Palette = {
   avvisoSfondo: '#fff3cd',
   avvisoTesto: '#5c4400',
   pericolo: '#d64545',
+  pericoloSfondo: '#fbe7e7',
+  pericoloTesto: '#8f1d1d',
   ok: '#1f9d55',
+  okTesto: '#17703f',
+  // testo meno importante sopra il blu scuro
+  suScuro: '#cfdbe6',
+  // riquadro di una foto che si sta caricando
+  fotoVuota: '#e5edf3',
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
@@ -73,6 +80,10 @@ export const Fonts = Platform.select({
     mono: 'var(--font-mono)',
   },
 });
+
+// Arrotondamento degli angoli: tre misure per tutta l'app.
+// piccolo = riquadri dentro una scheda, medio = pulsanti, campi e scelte, grande = schede e fogli.
+export const Raggio = { piccolo: 6, medio: 10, grande: 14 } as const;
 
 export const Spacing = {
   half: 2,

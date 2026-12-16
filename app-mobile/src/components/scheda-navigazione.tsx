@@ -1,6 +1,7 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 
-import { Spacing, Palette } from '@/constants/theme';
+import { Pulsante } from '@/components/pulsante';
+import { Palette, Raggio, Spacing } from '@/constants/theme';
 import type { StatoNavigazione } from '@/hooks/use-navigazione';
 import { formattaDistanza, formattaDurata, type Percorso } from '@/lib/percorso';
 
@@ -50,13 +51,11 @@ export function SchedaNavigazione({ destinazione, percorso, stato, ricalcolo, er
       <View style={[styles.basso, { bottom }]}>
         <View style={{ flex: 1 }}>
           <Text style={styles.riepilogo}>
-            {formattaDistanza(stato.restanteM || percorso.distanzaM)} · {formattaDurata(stato.restanteS || percorso.durataS)}
+            {formattaDistanza(stato.restanteM || percorso.distanzaM)}, {formattaDurata(stato.restanteS || percorso.durataS)}
           </Text>
           <Text style={styles.notaBasso}>verso {destinazione}</Text>
         </View>
-        <Pressable style={styles.termina} onPress={onTermina}>
-          <Text style={styles.testoTermina}>Termina</Text>
-        </Pressable>
+        <Pulsante testo="Termina" tipo="pericolo" onPress={onTermina} />
       </View>
     </>
   );
@@ -69,7 +68,7 @@ const styles = StyleSheet.create({
     left: Spacing.three,
     right: Spacing.three,
     backgroundColor: Palette.secondario,
-    borderRadius: 16,
+    borderRadius: Raggio.grande,
     padding: Spacing.three,
     gap: 4,
     shadowColor: '#000',
@@ -78,7 +77,7 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     elevation: 8,
   },
-  distanza: { color: '#9ec5ff', fontSize: 22, fontWeight: '700' },
+  distanza: { color: Palette.suScuro, fontSize: 22, fontWeight: '700' },
   istruzione: { color: Palette.superficie, fontSize: 20, fontWeight: '600' },
   basso: {
     position: 'absolute',
@@ -88,7 +87,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: Spacing.three,
     backgroundColor: Palette.superficie,
-    borderRadius: 16,
+    borderRadius: Raggio.grande,
     padding: Spacing.three,
     shadowColor: '#000',
     shadowOpacity: 0.25,
@@ -97,8 +96,6 @@ const styles = StyleSheet.create({
     elevation: 6,
   },
   riepilogo: { fontSize: 18, fontWeight: '700', color: Palette.secondario },
-  nota: { fontSize: 13, color: '#9ec5ff' },
+  nota: { fontSize: 13, color: Palette.suScuro },
   notaBasso: { fontSize: 13, color: Palette.testoTenue },
-  termina: { backgroundColor: Palette.pericolo, borderRadius: 12, paddingVertical: 12, paddingHorizontal: 20 },
-  testoTermina: { color: Palette.superficie, fontSize: 16, fontWeight: '700' },
 });

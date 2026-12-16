@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { Spacing, Palette } from '@/constants/theme';
+import { Pulsante } from '@/components/pulsante';
+import { Palette, Raggio, Spacing } from '@/constants/theme';
 import { TIPI_AVVISO, type TipoAvviso } from '@/data/avvisi';
 import { supabase } from '@/lib/supabase';
 
@@ -66,12 +67,8 @@ export function FormAvviso({ visibile, posizione, nomePunto, onChiudi, onSalvato
             onChangeText={setNota}
           />
           {messaggio ? <Text style={styles.messaggio}>{messaggio}</Text> : null}
-          <Pressable style={[styles.pulsante, occupato && styles.spento]} onPress={salva} disabled={occupato}>
-            <Text style={styles.testoPulsante}>{occupato ? 'Salvo...' : 'Pubblica avviso'}</Text>
-          </Pressable>
-          <Pressable onPress={chiudi}>
-            <Text style={styles.annulla}>Annulla</Text>
-          </Pressable>
+          <Pulsante testo={occupato ? 'Salvo...' : 'Pubblica avviso'} onPress={salva} disabled={occupato} />
+          <Pulsante testo="Annulla" tipo="secondario" onPress={chiudi} />
         </View>
       </KeyboardAvoidingView>
     </Modal>
@@ -80,18 +77,14 @@ export function FormAvviso({ visibile, posizione, nomePunto, onChiudi, onSalvato
 
 const styles = StyleSheet.create({
   sfondo: { flex: 1, justifyContent: 'flex-end', backgroundColor: 'rgba(0,0,0,0.4)' },
-  foglio: { backgroundColor: Palette.sfondo, borderTopLeftRadius: 20, borderTopRightRadius: 20, padding: Spacing.four, gap: Spacing.two },
+  foglio: { backgroundColor: Palette.sfondo, borderTopLeftRadius: Raggio.grande, borderTopRightRadius: Raggio.grande, padding: Spacing.four, gap: Spacing.two },
   titolo: { fontSize: 22, fontWeight: '700', color: Palette.secondario },
   nota: { fontSize: 14, color: Palette.testo },
   riga: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  scelta: { borderWidth: 1, borderColor: Palette.avviso, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 14, backgroundColor: Palette.superficie },
-  sceltaAttiva: { backgroundColor: Palette.avviso },
-  testoScelta: { fontSize: 14, color: Palette.avviso },
-  testoSceltaAttiva: { color: Palette.superficie, fontWeight: '600' },
-  campo: { borderWidth: 1, borderColor: Palette.bordo, borderRadius: 10, padding: Spacing.three, fontSize: 16, backgroundColor: Palette.superficie, color: Palette.secondario },
-  messaggio: { backgroundColor: Palette.avvisoSfondo, borderRadius: 8, padding: Spacing.two, color: Palette.avvisoTesto },
-  pulsante: { backgroundColor: Palette.avviso, borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
-  spento: { opacity: 0.5 },
-  testoPulsante: { color: Palette.superficie, fontSize: 16, fontWeight: '700' },
-  annulla: { color: Palette.secondario, textAlign: 'center', fontSize: 15, textDecorationLine: 'underline' },
+  scelta: { borderWidth: 1, borderColor: Palette.bordo, borderRadius: Raggio.medio, paddingVertical: 10, paddingHorizontal: 14, backgroundColor: Palette.superficie },
+  sceltaAttiva: { backgroundColor: Palette.secondario, borderColor: Palette.secondario },
+  testoScelta: { fontSize: 15, color: Palette.secondario },
+  testoSceltaAttiva: { color: Palette.superficie },
+  campo: { borderWidth: 1, borderColor: Palette.bordo, borderRadius: Raggio.medio, padding: Spacing.three, fontSize: 16, backgroundColor: Palette.superficie, color: Palette.secondario },
+  messaggio: { backgroundColor: Palette.avvisoSfondo, borderRadius: Raggio.piccolo, padding: Spacing.two, color: Palette.avvisoTesto },
 });

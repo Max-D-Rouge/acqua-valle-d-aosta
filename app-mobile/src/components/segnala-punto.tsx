@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Spacing, Palette } from '@/constants/theme';
+import { Pulsante } from '@/components/pulsante';
+import { Palette, Raggio, Spacing } from '@/constants/theme';
 import { testoBlocco, useBlocco } from '@/hooks/use-blocco';
 import { useSessione } from '@/hooks/use-sessione';
 import { supabase } from '@/lib/supabase';
@@ -91,9 +92,9 @@ export function SegnalaPunto({ puntoId, onFatto }: Props) {
     if (dellaDomanda.length === 0) return { testo: 'Nessun voto ancora', accordo: null as boolean | null };
     const conteggi = risposte.map((r) => ({ etichetta: r.etichetta, n: dellaDomanda.filter((v) => v.valore === r.valore).length }));
     const diversi = conteggi.filter((c) => c.n > 0).length;
-    const dettaglio = conteggi.map((c) => `${c.etichetta} ${c.n}`).join(' · ');
+    const dettaglio = conteggi.map((c) => `${c.etichetta}: ${c.n}`).join(', ');
     const accordo = diversi === 1;
-    return { testo: `${dettaglio} — ${accordo ? 'tutti d\'accordo' : 'pareri diversi'}`, accordo };
+    return { testo: `${dettaglio} (${accordo ? 'tutti d\'accordo' : 'pareri diversi'})`, accordo };
   }
 
   return (
@@ -122,9 +123,7 @@ export function SegnalaPunto({ puntoId, onFatto }: Props) {
       {utente && bloccoFino ? (
         <Text style={styles.accedi}>{testoBlocco(bloccoFino)}</Text>
       ) : utente ? (
-        <Pressable style={[styles.invia, (occupato || Object.keys(scelte).length === 0) && styles.inviaSpento]} disabled={occupato || Object.keys(scelte).length === 0} onPress={invia}>
-          <Text style={styles.testoInvia}>{occupato ? 'Invio...' : `Invia segnalazione (${Object.keys(scelte).length})`}</Text>
-        </Pressable>
+        <Pulsante testo={occupato ? 'Invio...' : `Invia segnalazione (${Object.keys(scelte).length})`} disabled={occupato || Object.keys(scelte).length === 0} onPress={invia} />
       ) : (
         <Text style={styles.accedi}>Per segnalare accedi dalla scheda Profilo.</Text>
       )}
@@ -138,16 +137,13 @@ const styles = StyleSheet.create({
   domandaBox: { gap: 6 },
   riga: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   domanda: { fontSize: 14, fontWeight: '600', color: Palette.secondario },
-  bottone: { borderWidth: 1, borderColor: Palette.secondario, borderRadius: 18, paddingVertical: 6, paddingHorizontal: 12, backgroundColor: Palette.superficie },
-  bottoneAttivo: { backgroundColor: Palette.secondario },
+  bottone: { borderWidth: 1, borderColor: Palette.bordo, borderRadius: Raggio.medio, paddingVertical: 10, paddingHorizontal: 14, backgroundColor: Palette.superficie },
+  bottoneAttivo: { backgroundColor: Palette.secondario, borderColor: Palette.secondario },
   testo: { fontSize: 14, color: Palette.secondario },
-  testoAttivo: { color: Palette.superficie, fontWeight: '600' },
-  voti: { fontSize: 12, color: Palette.testoTenue },
-  votiOk: { color: '#17703f' },
+  testoAttivo: { color: Palette.superficie },
+  voti: { fontSize: 13, color: Palette.testoTenue },
+  votiOk: { color: Palette.okTesto },
   votiDiversi: { color: Palette.avviso },
-  invia: { backgroundColor: Palette.ok, borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
-  inviaSpento: { backgroundColor: '#a9b3bc' },
-  testoInvia: { color: Palette.superficie, fontSize: 15, fontWeight: '700' },
   messaggio: { fontSize: 13, color: Palette.testo },
   accedi: { fontSize: 13, color: Palette.testo },
 });

@@ -1062,3 +1062,9 @@ Nessuno (da fare a cura di Max).
 ## 2026-12-16 (12:15) - Studente A (Max) - Prova sul telefono e commit
 - Max ha provato sul telefono le modifiche di oggi: "funziona". Non è stato dettagliato quali casi ha provato.
 - Commit su `dev-studente-A`. Lasciato fuori `dati-sentieri/sentieri.zip` (25 MB, aggiunto al `.gitignore`): per rieseguire `strumenti/sentieri_geojson.py` serve averlo nella cartella.
+
+## 2026-12-16 (12:30) - Studente A (Max) - Interfaccia ripulita (D43)
+- Richiesta di Max: rivedere lo stile dell'interfaccia (emoji e simili) e sistemare ciò che sembra fatto dall'IA, lasciando le icone dei punti d'acqua.
+- Creati: `icona.tsx`, `pulsante.tsx`, `scheda.tsx`. Modificati: tutte le schede, i moduli, il menu a ventaglio, i pulsanti della mappa, `profilo.tsx`, `index.tsx`, `app-tabs.tsx`, `theme.ts`.
+- Test (eseguiti da Claude): schede e moduli disegnati in un browser con dati finti; type-check senza errori nuovi. NON provato sul telefono, dove le icone di iPhone sono diverse da quelle viste nel browser. Nessun commit.
+- 12:27 - Max approva il nuovo aspetto ("molto più bella così"). Commit su `dev-studente-A`.

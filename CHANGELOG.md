@@ -28,6 +28,8 @@ La prima versione (0.1.0) verrà registrata quando il progetto dell'app sarà cr
 
 - Mappa: tenendo premuto su un punto qualsiasi si può chiedere il percorso fin lì. Provato sul telefono da Max.
 
+- Aspetto: icone di sistema al posto delle emoji, pulsanti e schede uguali in tutta l'app, scheda "Home" rinominata "Mappa" (D43). Non ancora provato sul telefono.
+
 - Registrazione: casella "Dichiaro di avere almeno 14 anni" (non verificata né salvata) e sezione "Età" nelle Informazioni (D40). Non ancora provato sul telefono.
 
 ### Aggiunto (2026-11-06 / 2026-11-09)

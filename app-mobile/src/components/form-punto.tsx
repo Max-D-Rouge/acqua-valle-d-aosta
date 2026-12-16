@@ -2,7 +2,8 @@ import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { Spacing, Palette } from '@/constants/theme';
+import { Pulsante } from '@/components/pulsante';
+import { Palette, Raggio, Spacing } from '@/constants/theme';
 import type { Potabilita, TipoPunto } from '@/data/punti';
 import { caricaFile, collegaFoto, controllaArea, RAGGIO_AREA_M, scartaFile, scattaFoto, type FotoScelta } from '@/lib/foto';
 import { cercaLuogo } from '@/lib/luogo';
@@ -245,9 +246,7 @@ export function FormPunto({ visibile, posizione, onChiudi, onSalvato }: Props) {
 
           <Text style={styles.etichetta}>Foto del punto *</Text>
           {foto ? <Image source={{ uri: foto.uri }} style={styles.anteprima} contentFit="cover" /> : null}
-          <Pressable style={styles.scatta} onPress={scatta} disabled={controlloFoto || occupato}>
-            <Text style={styles.testoScatta}>{foto ? '📷 Scatta di nuovo' : '📷 Scatta la foto'}</Text>
-          </Pressable>
+          <Pulsante icona="fotocamera" testo={foto ? 'Scatta di nuovo' : 'Scatta la foto'} tipo="secondario" onPress={scatta} disabled={controlloFoto || occupato} />
           {controlloFoto ? <ActivityIndicator /> : null}
           <Text style={styles.nota}>
             La foto è obbligatoria e va scattata sul posto (entro {RAGGIO_AREA_M} m dal punto scelto): la posizione serve solo a verificarlo e non viene salvata.
@@ -266,12 +265,8 @@ export function FormPunto({ visibile, posizione, onChiudi, onSalvato }: Props) {
 
           {messaggio ? <Text style={styles.messaggio}>{messaggio}</Text> : null}
 
-          <Pressable style={[styles.pulsante, occupato && styles.disattivo]} onPress={salva} disabled={occupato}>
-            <Text style={styles.testoPulsante}>{occupato ? 'Salvo...' : 'Salva punto'}</Text>
-          </Pressable>
-          <Pressable onPress={chiudi} disabled={occupato}>
-            <Text style={styles.link}>Annulla</Text>
-          </Pressable>
+          <Pulsante style={styles.salva} testo={occupato ? 'Salvo...' : 'Salva punto'} onPress={salva} disabled={occupato} />
+          <Pulsante testo="Annulla" tipo="secondario" onPress={chiudi} disabled={occupato} />
         </ScrollView>
       </KeyboardAvoidingView>
     </Modal>
@@ -284,19 +279,14 @@ const styles = StyleSheet.create({
   titolo: { fontSize: 24, fontWeight: '700', color: Palette.secondario },
   nota: { fontSize: 14, color: Palette.testo, marginBottom: Spacing.two },
   etichetta: { fontSize: 15, fontWeight: '600', color: Palette.secondario, marginTop: Spacing.two },
-  campo: { borderWidth: 1, borderColor: Palette.bordo, borderRadius: 10, padding: Spacing.three, fontSize: 16, backgroundColor: Palette.superficie, color: Palette.secondario },
+  campo: { borderWidth: 1, borderColor: Palette.bordo, borderRadius: Raggio.medio, padding: Spacing.three, fontSize: 16, backgroundColor: Palette.superficie, color: Palette.secondario },
   campoLungo: { minHeight: 80, textAlignVertical: 'top' },
   riga: { flexDirection: 'row', flexWrap: 'wrap', gap: Spacing.two },
-  scelta: { borderWidth: 1, borderColor: Palette.secondario, borderRadius: 20, paddingVertical: 8, paddingHorizontal: 14, backgroundColor: Palette.superficie },
-  sceltaAttiva: { backgroundColor: Palette.secondario },
+  scelta: { borderWidth: 1, borderColor: Palette.bordo, borderRadius: Raggio.medio, paddingVertical: 10, paddingHorizontal: 14, backgroundColor: Palette.superficie },
+  sceltaAttiva: { backgroundColor: Palette.secondario, borderColor: Palette.secondario },
   testoScelta: { color: Palette.secondario, fontSize: 15 },
   testoSceltaAttiva: { color: Palette.superficie },
-  messaggio: { backgroundColor: Palette.avvisoSfondo, borderRadius: 8, padding: Spacing.two, color: Palette.avvisoTesto, marginTop: Spacing.two },
-  pulsante: { backgroundColor: Palette.secondario, borderRadius: 12, paddingVertical: 12, alignItems: 'center', marginTop: Spacing.three },
-  disattivo: { opacity: 0.5 },
-  testoPulsante: { color: Palette.superficie, fontSize: 16, fontWeight: '600' },
-  anteprima: { width: '100%', height: 200, borderRadius: 12, backgroundColor: '#e5edf3' },
-  scatta: { borderWidth: 1, borderColor: Palette.secondario, borderRadius: 12, paddingVertical: 12, alignItems: 'center', backgroundColor: Palette.superficie },
-  testoScatta: { color: Palette.secondario, fontSize: 16, fontWeight: '600' },
-  link: { color: Palette.secondario, textAlign: 'center', fontSize: 15, textDecorationLine: 'underline', marginTop: Spacing.two },
+  messaggio: { backgroundColor: Palette.avvisoSfondo, borderRadius: Raggio.piccolo, padding: Spacing.two, color: Palette.avvisoTesto, marginTop: Spacing.two },
+  salva: { marginTop: Spacing.three },
+  anteprima: { width: '100%', height: 200, borderRadius: Raggio.medio, backgroundColor: Palette.fotoVuota },
 });

@@ -1,19 +1,15 @@
 import { useRef, useState } from 'react';
 import { Animated, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { BottomTabInset, Palette } from '@/constants/theme';
+import { Icona, type NomeIcona } from '@/components/icona';
+import { BottomTabInset, Palette, Raggio } from '@/constants/theme';
 
 export type Azione = {
   chiave: string;
   etichetta: string;
-  simbolo: string;
+  icona: NomeIcona;
   onPress: () => void;
 };
-
-// Colori provvisori dell'app (il logo è ancora in modifica): si cambiano solo qui.
-const NAVY = Palette.secondario;
-const CIELO = '#7dd3fc';
-const GHIACCIO = '#e0f7ff';
 
 const RAGGIO = 160; // distanza delle azioni dal pallino principale (grande abbastanza perché le etichette non si sovrappongano)
 const DIM_PRINCIPALE = 60;
@@ -72,16 +68,22 @@ export function MenuVentaglio({ azioni }: { azioni: Azione[] }) {
                   imposta(false);
                   a.onPress();
                 }}
+                accessibilityRole="button"
+                accessibilityLabel={a.etichetta}
                 style={styles.gocciaAzione}>
-                <Text style={styles.simboloAzione}>{a.simbolo}</Text>
+                <View style={styles.dritto}>
+                  <Icona nome={a.icona} dimensione={22} />
+                </View>
               </Pressable>
               <Text style={styles.etichetta}>{a.etichetta}</Text>
             </Animated.View>
           );
         })}
 
-        <Pressable onPress={() => imposta(!aperto)} style={styles.goccia}>
-          <Text style={styles.simbolo}>{aperto ? '×' : '···'}</Text>
+        <Pressable onPress={() => imposta(!aperto)} accessibilityRole="button" accessibilityLabel={aperto ? 'Chiudi il menu' : 'Apri il menu'} style={styles.goccia}>
+          <View style={styles.dritto}>
+            <Icona nome={aperto ? 'chiudi' : 'altro'} dimensione={24} colore={Palette.superficie} />
+          </View>
         </Pressable>
       </View>
     </>
@@ -103,7 +105,7 @@ const styles = StyleSheet.create({
   goccia: {
     width: DIM_PRINCIPALE,
     height: DIM_PRINCIPALE,
-    backgroundColor: NAVY,
+    backgroundColor: Palette.secondario,
     borderTopLeftRadius: 6,
     borderTopRightRadius: DIM_PRINCIPALE / 2,
     borderBottomLeftRadius: DIM_PRINCIPALE / 2,
@@ -112,20 +114,20 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: CIELO,
-    shadowColor: '#0b1f33',
+    borderColor: Palette.superficie,
+    shadowColor: '#000',
     shadowOpacity: 0.35,
     shadowRadius: 8,
     shadowOffset: { width: 0, height: 3 },
     elevation: 8,
   },
-  // Il testo va controruotato, altrimenti seguirebbe la rotazione della goccia.
-  simbolo: { color: Palette.superficie, fontSize: 24, fontWeight: '700', transform: [{ rotate: '-45deg' }] },
+  // L'icona va controruotata, altrimenti seguirebbe la rotazione della goccia.
+  dritto: { transform: [{ rotate: '-45deg' }] },
   azione: { position: 'absolute', width: 96, alignItems: 'center', gap: 6 },
   gocciaAzione: {
     width: DIM_AZIONE,
     height: DIM_AZIONE,
-    backgroundColor: GHIACCIO,
+    backgroundColor: Palette.superficie,
     borderTopLeftRadius: 5,
     borderTopRightRadius: DIM_AZIONE / 2,
     borderBottomLeftRadius: DIM_AZIONE / 2,
@@ -134,16 +136,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: NAVY,
+    borderColor: Palette.secondario,
   },
-  simboloAzione: { color: NAVY, fontSize: 22, fontWeight: '700', transform: [{ rotate: '-45deg' }] },
   etichetta: {
     color: Palette.superficie,
     fontSize: 12,
     fontWeight: '600',
-    backgroundColor: NAVY,
-    borderRadius: 8,
-    borderTopLeftRadius: 2,
+    backgroundColor: Palette.secondario,
+    borderRadius: Raggio.piccolo,
     paddingHorizontal: 8,
     paddingVertical: 3,
     overflow: 'hidden',

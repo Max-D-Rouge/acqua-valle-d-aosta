@@ -13,7 +13,7 @@ import { SchedaNavigazione } from '@/components/scheda-navigazione';
 import { SchedaPercorso } from '@/components/scheda-percorso';
 import { SchedaPunto } from '@/components/scheda-punto';
 import { SchedaSentiero } from '@/components/scheda-sentiero';
-import { BottomTabInset, Spacing, Palette } from '@/constants/theme';
+import { BottomTabInset, Palette, Raggio, Spacing } from '@/constants/theme';
 import { useAvvisi } from '@/hooks/use-avvisi';
 import { useNavigazione } from '@/hooks/use-navigazione';
 import { usePunti } from '@/hooks/use-punti';
@@ -244,9 +244,9 @@ export default function MappaScreen() {
       {!navigazione && (
       <MenuVentaglio
         azioni={[
-          { chiave: 'posizione', etichetta: 'Dove sono', simbolo: '◎', onPress: trovaPosizione },
-          { chiave: 'aggiungi', etichetta: 'Aggiungi', simbolo: '+', onPress: apriForm },
-          { chiave: 'avviso', etichetta: 'Avviso', simbolo: '!', onPress: apriAvviso },
+          { chiave: 'posizione', etichetta: 'Dove sono', icona: 'posizione', onPress: trovaPosizione },
+          { chiave: 'aggiungi', etichetta: 'Aggiungi', icona: 'aggiungi', onPress: apriForm },
+          { chiave: 'avviso', etichetta: 'Avviso', icona: 'attenzione', onPress: apriAvviso },
         ]}
       />
       )}
@@ -254,7 +254,7 @@ export default function MappaScreen() {
       {sceltaAttiva ? (
         <View style={styles.banner}>
           <Text style={styles.testoBanner}>{modoScelta === 'avviso' ? "Tocca una fontana, un sentiero o la mappa dove vuoi mettere l'avviso" : 'Tocca la mappa dove si trova il punto'}</Text>
-          <Pressable onPress={() => setSceltaAttiva(false)}>
+          <Pressable onPress={() => setSceltaAttiva(false)} hitSlop={12} accessibilityRole="button">
             <Text style={styles.annulla}>Annulla</Text>
           </Pressable>
         </View>
@@ -292,8 +292,7 @@ const styles = StyleSheet.create({
     left: Spacing.three,
     right: Spacing.three,
     backgroundColor: Palette.secondario,
-    borderRadius: 14,
-    borderTopLeftRadius: 3,
+    borderRadius: Raggio.medio,
     padding: Spacing.three,
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -301,15 +300,15 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   testoBanner: { color: Palette.superficie, fontSize: 15, fontWeight: '600', flex: 1 },
-  annulla: { color: '#7dd3fc', fontSize: 15, fontWeight: '700' },
+  annulla: { color: Palette.superficie, fontSize: 15, textDecorationLine: 'underline' },
   messaggio: {
     position: 'absolute',
     top: 60,
     left: Spacing.three,
     right: Spacing.three,
     backgroundColor: Palette.avvisoSfondo,
-    borderRadius: 8,
-    padding: Spacing.two,
+    borderRadius: Raggio.medio,
+    padding: 12,
     color: Palette.avvisoTesto,
   },
 });

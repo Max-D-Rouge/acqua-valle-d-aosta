@@ -968,3 +968,28 @@ I sentieri cambiano di rado. I colori seguono la difficoltà (T, E, EE, EEA); do
 - Per i sentieri divisi in più pezzi (`TDB_S1`, `25_S9`) i tempi non si mostrano, perché ogni pezzo riporta il tempo totale.
 - L'app non sa se un sentiero è chiuso: c'è un avviso nella schermata Informazioni.
 - Il percorso a piedi continua a usare OpenRouteService, non questi sentieri (vedi D33).
+
+## D43 - Stile unico dell'interfaccia, senza emoji (2026-12-16; richiesta e approvata da Max; da confermare con Mayo)
+
+### Problema
+L'interfaccia sembrava generica: emoji usate come icone, una striscia colorata a sinistra su ogni scheda, molti pulsanti tutti pieni, pillole colorate ovunque, colori e arrotondamenti scelti caso per caso.
+
+### Alternative
+- Togliere solo le emoji.
+- Ridisegnare tutto da capo.
+- Rifinire quello che c'è con pezzi comuni (scelta).
+
+### Scelta
+- `components/icona.tsx`: icone di sistema con `expo-symbols` (già installato): SF Symbols su iPhone, Material Symbols su Android.
+- `components/pulsante.tsx`: un solo pulsante in tre tipi (principale, secondario, pericolo). In ogni gruppo una sola azione è piena.
+- `components/scheda.tsx`: riquadro uguale per tutte le schede, con la X per chiudere.
+- `Raggio` in `constants/theme.ts`: tre arrotondamenti. Nuovi colori di servizio in `Palette`.
+- Le icone disegnate dei punti d'acqua sulla mappa restano come sono (scelta di Max).
+
+### Motivazione
+Le emoji cambiano aspetto da un telefono all'altro e non seguono i nostri colori. Con i pezzi comuni si cambia lo stile in un punto solo.
+
+### Conseguenze
+- Per aggiungere un'icona si aggiunge una riga in `icona.tsx`.
+- I colori principali non sono cambiati: la scelta di una nuova palette resta aperta (D39).
+- Logo e schermata d'avvio sono ancora quelli del modello Expo: non toccati, da decidere.

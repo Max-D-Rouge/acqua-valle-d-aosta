@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { Spacing, Palette } from '@/constants/theme';
+import { Icona } from '@/components/icona';
+import { Scheda } from '@/components/scheda';
+import { Palette } from '@/constants/theme';
 import { TIPI_AVVISO, type Avviso } from '@/data/avvisi';
 import { useSessione } from '@/hooks/use-sessione';
 import { supabase } from '@/lib/supabase';
@@ -28,44 +30,27 @@ export function SchedaAvviso({ avviso, bottom, onRimosso }: Props) {
   }
 
   return (
-    <View style={[styles.scheda, { bottom }]}>
+    <Scheda titolo={etichetta} bottom={bottom}>
       <View style={styles.badge}>
-        <Text style={styles.testoBadge}>⚠ Avviso</Text>
+        <Icona nome="attenzione" dimensione={16} colore={Palette.avviso} />
+        <Text style={styles.testoBadge}>Avviso di un utente</Text>
       </View>
-      <Text style={styles.titolo}>{etichetta}</Text>
       {avviso.nota ? <Text style={styles.nota}>{avviso.nota}</Text> : null}
-      <Text style={styles.scadenza}>Visibile ancora per circa {ore} {ore === 1 ? 'ora' : 'ore'}. Segnalato da altri utenti: non è stato controllato.</Text>
+      <Text style={styles.scadenza}>Visibile ancora per circa {ore} {ore === 1 ? 'ora' : 'ore'}. Non è stato controllato.</Text>
       {mio ? (
         <Pressable onPress={rimuovi}>
           <Text style={styles.rimuovi}>Rimuovi avviso</Text>
         </Pressable>
       ) : null}
       {errore ? <Text style={styles.scadenza}>{errore}</Text> : null}
-    </View>
+    </Scheda>
   );
 }
 
 const styles = StyleSheet.create({
-  scheda: {
-    position: 'absolute',
-    left: Spacing.three,
-    right: Spacing.three,
-    backgroundColor: Palette.superficie,
-    borderRadius: 16,
-    borderLeftWidth: 6,
-    borderLeftColor: '#f59e0b',
-    padding: Spacing.three,
-    gap: 6,
-    shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 6,
-  },
-  badge: { alignSelf: 'flex-start', backgroundColor: '#ffedd5', borderRadius: 14, paddingVertical: 4, paddingHorizontal: 10 },
-  testoBadge: { fontSize: 13, fontWeight: '700', color: Palette.avviso },
-  titolo: { fontSize: 18, fontWeight: '700', color: Palette.secondario },
-  nota: { fontSize: 14, color: Palette.testo },
-  scadenza: { fontSize: 12, color: Palette.testoTenue },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  testoBadge: { fontSize: 14, color: Palette.avviso },
+  nota: { fontSize: 15, color: Palette.testo },
+  scadenza: { fontSize: 13, color: Palette.testoTenue },
   rimuovi: { fontSize: 14, color: Palette.pericolo, textDecorationLine: 'underline' },
 });

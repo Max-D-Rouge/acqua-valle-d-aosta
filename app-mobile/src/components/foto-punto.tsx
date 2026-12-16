@@ -2,12 +2,13 @@ import { Image } from 'expo-image';
 import { useState } from 'react';
 import { ActivityIndicator, Alert, Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { Pulsante } from '@/components/pulsante';
 import { testoBlocco, useBlocco } from '@/hooks/use-blocco';
 import { useFoto } from '@/hooks/use-foto';
 import { useSessione } from '@/hooks/use-sessione';
 import { supabase } from '@/lib/supabase';
 import { caricaFoto, controllaArea, eliminaFoto, MAX_FOTO_PER_PUNTO, RAGGIO_AREA_M, scattaFoto, urlFoto, type Foto } from '@/lib/foto';
-import { Palette } from '@/constants/theme';
+import { Palette, Raggio } from '@/constants/theme';
 
 const MOTIVI_FOTO = [
   { valore: 'non_e_il_punto', etichetta: 'Non è questo punto' },
@@ -97,9 +98,7 @@ export function FotoPunto({ puntoId, lat, lon }: { puntoId: string; lat: number;
         piene ? (
           <Text style={styles.vuoto}>Questo punto ha già {MAX_FOTO_PER_PUNTO} foto.</Text>
         ) : (
-          <Pressable style={styles.pulsante} onPress={aggiungi} disabled={inCorso}>
-            <Text style={styles.testoPulsante}>📷 Scatta una foto</Text>
-          </Pressable>
+          <Pulsante icona="fotocamera" testo="Scatta una foto" tipo="secondario" onPress={aggiungi} disabled={inCorso} />
         )
       ) : (
         <Text style={styles.vuoto}>Accedi dal Profilo per aggiungere foto.</Text>
@@ -112,13 +111,9 @@ export function FotoPunto({ puntoId, lat, lon }: { puntoId: string; lat: number;
         <View style={styles.sfondo}>
           {aperta ? <Image source={{ uri: urlFoto(aperta.percorso) }} style={styles.grande} contentFit="contain" /> : null}
           <View style={styles.azioni}>
-            <Pressable style={styles.pulsante} onPress={() => setAperta(null)}>
-              <Text style={styles.testoPulsante}>Chiudi</Text>
-            </Pressable>
+            <Pulsante style={styles.meta} testo="Chiudi" tipo="secondario" onPress={() => setAperta(null)} />
             {aperta && sessione?.user.id && aperta.autore === sessione.user.id ? (
-              <Pressable style={[styles.pulsante, styles.elimina]} onPress={() => conferma(aperta)}>
-                <Text style={styles.testoPulsante}>Elimina</Text>
-              </Pressable>
+              <Pulsante style={styles.meta} testo="Elimina" tipo="pericolo" onPress={() => conferma(aperta)} />
             ) : null}
           </View>
           {aperta && sessione?.user.id && aperta.autore !== sessione.user.id ? (
@@ -149,19 +144,17 @@ const styles = StyleSheet.create({
   contenitore: { gap: 8, marginTop: 8 },
   titolo: { fontSize: 15, fontWeight: '700', color: Palette.secondario },
   fila: { gap: 8 },
-  miniatura: { width: 90, height: 90, borderRadius: 10, backgroundColor: '#e5edf3' },
+  miniatura: { width: 90, height: 90, borderRadius: Raggio.medio, backgroundColor: Palette.fotoVuota },
   vuoto: { fontSize: 13, color: Palette.testoTenue },
-  pulsante: { flex: 1, backgroundColor: Palette.secondario, borderRadius: 12, paddingVertical: 10, alignItems: 'center' },
-  testoPulsante: { color: Palette.superficie, fontSize: 15, fontWeight: '600' },
-  elimina: { backgroundColor: Palette.pericolo },
-  errore: { fontSize: 13, color: '#b42318' },
-  nota: { fontSize: 12, color: Palette.testoTenue },
+  meta: { flex: 1 },
+  errore: { fontSize: 14, color: Palette.pericoloTesto },
+  nota: { fontSize: 13, color: Palette.testoTenue },
   sfondo: { flex: 1, backgroundColor: 'rgba(0,0,0,0.92)', justifyContent: 'center', padding: 16, gap: 16 },
   grande: { width: '100%', height: '75%' },
   azioni: { flexDirection: 'row', gap: 8 },
   segnala: { gap: 8, alignItems: 'center' },
   motivi: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, justifyContent: 'center' },
-  motivo: { borderWidth: 1, borderColor: Palette.superficie, borderRadius: 16, paddingVertical: 6, paddingHorizontal: 12 },
+  motivo: { borderWidth: 1, borderColor: Palette.superficie, borderRadius: Raggio.grande, paddingVertical: 6, paddingHorizontal: 12 },
   testoMotivo: { color: Palette.superficie, fontSize: 13 },
   linkSegnala: { color: Palette.superficie, fontSize: 14, textDecorationLine: 'underline' },
   esitoSegnalazione: { color: Palette.superficie, fontSize: 13 },

@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { Spacing, Palette } from '@/constants/theme';
+import { Pulsante } from '@/components/pulsante';
+import { Palette, Raggio, Spacing } from '@/constants/theme';
 import { testoBlocco, useBlocco } from '@/hooks/use-blocco';
 import { useSessione } from '@/hooks/use-sessione';
 import { supabase } from '@/lib/supabase';
@@ -75,9 +76,7 @@ export function SegnalaUtente({ utenteId, puntoId }: Props) {
             value={messaggio}
             onChangeText={setMessaggio}
           />
-          <Pressable style={[styles.invia, occupato && styles.spento]} onPress={invia} disabled={occupato}>
-            <Text style={styles.testoInvia}>{occupato ? 'Invio...' : 'Invia segnalazione'}</Text>
-          </Pressable>
+          <Pulsante testo={occupato ? 'Invio...' : 'Invia segnalazione'} tipo="secondario" onPress={invia} disabled={occupato} />
         </View>
       ) : null}
       {esito ? <Text style={styles.esito}>{esito}</Text> : null}
@@ -87,16 +86,13 @@ export function SegnalaUtente({ utenteId, puntoId }: Props) {
 
 const styles = StyleSheet.create({
   box: { marginTop: 4, gap: 6 },
-  link: { fontSize: 13, color: Palette.avviso, textDecorationLine: 'underline' },
+  link: { fontSize: 14, color: Palette.testo, textDecorationLine: 'underline' },
   modulo: { gap: 8, marginTop: 4 },
   riga: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  scelta: { borderWidth: 1, borderColor: Palette.avviso, borderRadius: 16, paddingVertical: 5, paddingHorizontal: 10, backgroundColor: Palette.superficie },
-  sceltaAttiva: { backgroundColor: Palette.avviso },
-  testoScelta: { fontSize: 13, color: Palette.avviso },
-  testoSceltaAttiva: { color: Palette.superficie, fontWeight: '600' },
-  campo: { borderWidth: 1, borderColor: Palette.bordo, borderRadius: 10, padding: Spacing.two, fontSize: 14, backgroundColor: Palette.superficie, color: Palette.secondario, minHeight: 60, textAlignVertical: 'top' },
-  invia: { backgroundColor: Palette.avviso, borderRadius: 10, paddingVertical: 10, alignItems: 'center' },
-  spento: { opacity: 0.5 },
-  testoInvia: { color: Palette.superficie, fontSize: 14, fontWeight: '700' },
+  scelta: { borderWidth: 1, borderColor: Palette.bordo, borderRadius: Raggio.medio, paddingVertical: 10, paddingHorizontal: 14, backgroundColor: Palette.superficie },
+  sceltaAttiva: { backgroundColor: Palette.secondario, borderColor: Palette.secondario },
+  testoScelta: { fontSize: 14, color: Palette.secondario },
+  testoSceltaAttiva: { color: Palette.superficie },
+  campo: { borderWidth: 1, borderColor: Palette.bordo, borderRadius: Raggio.medio, padding: Spacing.two, fontSize: 14, backgroundColor: Palette.superficie, color: Palette.secondario, minHeight: 60, textAlignVertical: 'top' },
   esito: { fontSize: 13, color: Palette.testo },
 });

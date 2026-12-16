@@ -2,9 +2,12 @@ import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { FotoPunto } from '@/components/foto-punto';
+import { Icona } from '@/components/icona';
+import { Pulsante } from '@/components/pulsante';
+import { Scheda } from '@/components/scheda';
 import { SegnalaPunto } from '@/components/segnala-punto';
 import { SegnalaUtente } from '@/components/segnala-utente';
-import { Spacing, Palette } from '@/constants/theme';
+import { Palette, Raggio } from '@/constants/theme';
 import type { Potabilita, PuntoAcqua, TipoPunto } from '@/data/punti';
 import type { Mezzo } from '@/lib/percorso';
 import { supabase } from '@/lib/supabase';
@@ -19,10 +22,10 @@ type Props = {
 };
 
 // Stesso verde / rosso / grigio dei pallini sulla mappa (mappa.tsx).
-const POTABILITA: Record<Potabilita, { colore: string; chiaro: string; etichetta: string }> = {
-  potabile: { colore: Palette.ok, chiaro: '#e3f4ea', etichetta: 'Indicata come potabile' },
-  non_potabile: { colore: Palette.pericolo, chiaro: '#fbe7e7', etichetta: 'Indicata come NON potabile' },
-  non_verificato: { colore: '#8a94a0', chiaro: '#eceff2', etichetta: 'Potabilità non verificata' },
+const POTABILITA: Record<Potabilita, { colore: string; etichetta: string }> = {
+  potabile: { colore: Palette.ok, etichetta: 'Indicata come potabile' },
+  non_potabile: { colore: Palette.pericolo, etichetta: 'Indicata come NON potabile' },
+  non_verificato: { colore: '#8a94a0', etichetta: 'Potabilità non verificata' },
 };
 
 const TIPI: Record<TipoPunto, string> = {
@@ -77,40 +80,38 @@ export function SchedaPunto({ punto, ricarica, bottom, onPercorso }: Props) {
   const sottotitolo = [punto.frazione, punto.comune, TIPI[punto.tipo]].filter(Boolean).join(' · ');
 
   return (
-    <View style={[styles.scheda, { bottom, borderLeftColor: pot.colore }]}>
-      <Text style={styles.nome}>{punto.nome}</Text>
+    <Scheda titolo={punto.nome} bottom={bottom}>
       <Text style={styles.sottotitolo}>{sottotitolo}</Text>
-      <View style={[styles.badge, { backgroundColor: pot.chiaro }]}>
+      <View style={styles.potabilita}>
         <View style={[styles.pallino, { backgroundColor: pot.colore }]} />
-        <Text style={[styles.testoBadge, { color: pot.colore }]}>{pot.etichetta}</Text>
+        <Text style={styles.testoPotabilita}>{pot.etichetta}</Text>
       </View>
 
       {senzaAutore ? (
         <View style={styles.daControllare}>
-          <Text style={styles.testoDaControllare}>⚠ Da controllare: l'autore non c'è più</Text>
+          <Icona nome="attenzione" dimensione={16} colore={Palette.avviso} />
+          <Text style={styles.testoDaControllare}>Da controllare: l'autore non c'è più</Text>
         </View>
       ) : null}
 
       <View style={styles.rigaPercorsi}>
-        <Pressable style={[styles.percorso, styles.meta]} onPress={() => onPercorso(punto, 'piedi')}>
-          <Text style={styles.testoPortami}>🚶 A piedi</Text>
-        </Pressable>
-        <Pressable style={[styles.percorso, styles.meta]} onPress={() => onPercorso(punto, 'auto')}>
-          <Text style={styles.testoPortami}>🚗 In auto</Text>
-        </Pressable>
+        <Pulsante style={styles.meta} icona="piedi" testo="A piedi" onPress={() => onPercorso(punto, 'piedi')} />
+        <Pulsante style={styles.meta} icona="auto" testo="In auto" tipo="secondario" onPress={() => onPercorso(punto, 'auto')} />
       </View>
 
-      <Pressable style={styles.pulsante} onPress={() => setAperta(!aperta)}>
-        <Text style={styles.testoPulsante}>{aperta ? 'Meno informazioni ▴' : 'Maggiori informazioni ▾'}</Text>
+      <Pressable style={styles.espandi} onPress={() => setAperta(!aperta)} accessibilityRole="button" accessibilityState={{ expanded: aperta }}>
+        <Text style={styles.testoEspandi}>{aperta ? 'Meno informazioni' : 'Maggiori informazioni'}</Text>
+        <Icona nome={aperta ? 'riduci' : 'apri'} dimensione={16} />
       </Pressable>
 
       {aperta ? (
         <ScrollView style={styles.dettagli} nestedScrollEnabled>
           {righe.length > 0 ? (
-            <View style={styles.chips}>
+            <View style={styles.righe}>
               {righe.map((r) => (
-                <View key={r.testo} style={[styles.chip, r.tono === 'ok' ? styles.chipOk : styles.chipNo]}>
-                  <Text style={[styles.testoChip, r.tono === 'ok' ? styles.testoChipOk : styles.testoChipNo]}>{r.testo}</Text>
+                <View key={r.testo} style={styles.dettaglio}>
+                  <Icona nome={r.tono === 'ok' ? 'si' : 'chiudi'} dimensione={16} colore={r.tono === 'ok' ? Palette.ok : Palette.avviso} />
+                  <Text style={styles.testoDettaglio}>{r.testo}</Text>
                 </View>
               ))}
             </View>
@@ -127,51 +128,29 @@ export function SchedaPunto({ punto, ricarica, bottom, onPercorso }: Props) {
           <Text style={styles.avviso}>{AVVISO_ACQUA}</Text>
         </ScrollView>
       ) : null}
-    </View>
+    </Scheda>
   );
 }
 
 const styles = StyleSheet.create({
-  scheda: {
-    position: 'absolute',
-    left: Spacing.three,
-    right: Spacing.three,
-    backgroundColor: Palette.superficie,
-    borderRadius: 16,
-    borderLeftWidth: 6,
-    padding: Spacing.three,
-    gap: 6,
-    shadowColor: '#000',
-    shadowOpacity: 0.25,
-    shadowRadius: 8,
-    shadowOffset: { width: 0, height: 2 },
-    elevation: 6,
-  },
-  nome: { fontSize: 18, fontWeight: '700', color: Palette.secondario },
   sottotitolo: { fontSize: 14, color: Palette.testo },
-  badge: { flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', gap: 6, borderRadius: 14, paddingVertical: 4, paddingHorizontal: 10 },
   pallino: { width: 10, height: 10, borderRadius: 5 },
-  testoBadge: { fontSize: 13, fontWeight: '700' },
+  potabilita: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  testoPotabilita: { fontSize: 14, color: Palette.testo },
   rigaPercorsi: { flexDirection: 'row', gap: 8, marginTop: 4 },
   meta: { flex: 1 },
-  percorso: { backgroundColor: Palette.accento, borderRadius: 12, paddingVertical: 10, alignItems: 'center' },
-  testoPortami: { color: Palette.superficie, fontSize: 15, fontWeight: '700' },
-  pulsante: { backgroundColor: Palette.secondario, borderRadius: 12, paddingVertical: 10, alignItems: 'center', marginTop: 4 },
-  testoPulsante: { color: Palette.superficie, fontSize: 15, fontWeight: '600' },
+  espandi: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 40 },
+  testoEspandi: { fontSize: 15, fontWeight: '600', color: Palette.secondario },
   dettagli: { maxHeight: 340, marginTop: 4 },
-  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { borderRadius: 14, paddingVertical: 4, paddingHorizontal: 10 },
-  chipOk: { backgroundColor: '#e3f4ea' },
-  chipNo: { backgroundColor: Palette.avvisoSfondo },
-  testoChip: { fontSize: 13, fontWeight: '600' },
-  testoChipOk: { color: '#17703f' },
-  testoChipNo: { color: '#7a5a00' },
+  righe: { gap: 8 },
+  dettaglio: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  testoDettaglio: { flex: 1, fontSize: 15, color: Palette.testo },
   vuoto: { fontSize: 14, color: Palette.testo },
   descrizione: { fontSize: 14, color: Palette.testo, marginTop: 8 },
-  daControllare: { alignSelf: 'flex-start', backgroundColor: '#ffedd5', borderRadius: 14, paddingVertical: 4, paddingHorizontal: 10 },
-  testoDaControllare: { fontSize: 13, fontWeight: '700', color: Palette.avviso },
-  avvisoAutore: { fontSize: 13, color: Palette.avviso, backgroundColor: '#ffedd5', borderRadius: 8, padding: 8, marginTop: 8 },
+  daControllare: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  testoDaControllare: { fontSize: 14, color: Palette.avviso },
+  avvisoAutore: { fontSize: 13, color: Palette.avvisoTesto, backgroundColor: Palette.avvisoSfondo, borderRadius: Raggio.piccolo, padding: 10, marginTop: 8 },
   autore: { fontSize: 13, color: Palette.testo, marginTop: 6 },
   titolo: { fontSize: 14, fontWeight: '700', color: Palette.secondario, marginTop: 12 },
-  avviso: { fontSize: 12, color: '#7a5a00', backgroundColor: Palette.avvisoSfondo, borderRadius: 8, padding: 8, marginTop: 10 },
+  avviso: { fontSize: 13, color: Palette.avvisoTesto, backgroundColor: Palette.avvisoSfondo, borderRadius: Raggio.piccolo, padding: 10, marginTop: 10 },
 });

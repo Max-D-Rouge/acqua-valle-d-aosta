@@ -13,26 +13,26 @@ export default function AppTabs() {
       indicatorColor={colors.backgroundElement}
       labelStyle={{ selected: { color: colors.text } }}>
       <NativeTabs.Trigger name="index">
-        <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Label>Mappa</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/home.png')}
-          renderingMode="template"
+          sf="map"
+          md="map"
         />
       </NativeTabs.Trigger>
 
       <NativeTabs.Trigger name="profilo">
         <NativeTabs.Trigger.Label>Profilo</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
-          renderingMode="template"
+          sf="person.crop.circle"
+          md="account_circle"
         />
       </NativeTabs.Trigger>
-	
+
       <NativeTabs.Trigger name="informazioni">
         <NativeTabs.Trigger.Label>Informazioni</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon
-          src={require('@/assets/images/tabIcons/explore.png')}
-          renderingMode="template"
+          sf="info.circle"
+          md="info"
         />
       </NativeTabs.Trigger>
     </NativeTabs>

@@ -1,7 +1,9 @@
 import { useState } from 'react';
 import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 
-import { Spacing, Palette } from '@/constants/theme';
+import { Icona } from '@/components/icona';
+import { Pulsante } from '@/components/pulsante';
+import { Palette, Raggio, Spacing } from '@/constants/theme';
 import { useProfilo } from '@/hooks/use-profilo';
 import { useSessione } from '@/hooks/use-sessione';
 import { supabase } from '@/lib/supabase';
@@ -109,9 +111,7 @@ export default function ProfiloScreen() {
             onChangeText={setNuovoNome}
           />
           {messaggio ? <Text style={styles.messaggio}>{messaggio}</Text> : null}
-          <Pressable style={[styles.pulsante, occupato && styles.disattivo]} onPress={salvaNome} disabled={occupato}>
-            <Text style={styles.testoPulsante}>Salva</Text>
-          </Pressable>
+          <Pulsante testo="Salva" onPress={salvaNome} disabled={occupato} />
           {nomeUtente ? (
             <Pressable onPress={() => { setCambiaNome(false); setMessaggio(null); }}>
               <Text style={styles.link}>Annulla</Text>
@@ -130,9 +130,7 @@ export default function ProfiloScreen() {
         </Pressable>
         <Text style={styles.testo}>Email (solo tu la vedi):</Text>
         <Text style={styles.email}>{sessione.user.email}</Text>
-        <Pressable style={styles.pulsante} onPress={esci}>
-          <Text style={styles.testoPulsante}>Esci</Text>
-        </Pressable>
+        <Pulsante testo="Esci" tipo="secondario" onPress={esci} />
         {messaggio ? <Text style={styles.messaggio}>{messaggio}</Text> : null}
         <Pressable onPress={eliminaAccount}>
           <Text style={styles.eliminare}>Elimina account</Text>
@@ -164,15 +162,13 @@ export default function ProfiloScreen() {
         onChangeText={setPassword}
       />
       {registrazione ? (
-        <Pressable style={styles.rigaEta} onPress={() => setDichiaroEta(!dichiaroEta)}>
-          <View style={[styles.casella, dichiaroEta && styles.casellaPiena]}>{dichiaroEta ? <Text style={styles.spunta}>✓</Text> : null}</View>
+        <Pressable style={styles.rigaEta} accessibilityRole="checkbox" accessibilityState={{ checked: dichiaroEta }} onPress={() => setDichiaroEta(!dichiaroEta)}>
+          <View style={[styles.casella, dichiaroEta && styles.casellaPiena]}>{dichiaroEta ? <Icona nome="si" dimensione={16} colore={Palette.superficie} /> : null}</View>
           <Text style={styles.testoEta}>Dichiaro di avere almeno {ETA_MINIMA} anni.</Text>
         </Pressable>
       ) : null}
       {messaggio ? <Text style={styles.messaggio}>{messaggio}</Text> : null}
-      <Pressable style={[styles.pulsante, occupato && styles.disattivo]} onPress={invia} disabled={occupato}>
-        <Text style={styles.testoPulsante}>{registrazione ? 'Registrati' : 'Accedi'}</Text>
-      </Pressable>
+      <Pulsante testo={registrazione ? 'Registrati' : 'Accedi'} onPress={invia} disabled={occupato} />
       <Pressable onPress={() => { setRegistrazione(!registrazione); setMessaggio(null); }}>
         <Text style={styles.link}>
           {registrazione ? 'Hai già un account? Accedi' : 'Non hai un account? Registrati'}
@@ -190,21 +186,17 @@ const styles = StyleSheet.create({
   campo: {
     borderWidth: 1,
     borderColor: Palette.bordo,
-    borderRadius: 10,
+    borderRadius: Raggio.medio,
     padding: Spacing.three,
     fontSize: 16,
     backgroundColor: Palette.superficie,
     color: Palette.secondario,
   },
-  pulsante: { backgroundColor: Palette.secondario, borderRadius: 12, paddingVertical: 12, alignItems: 'center' },
-  disattivo: { opacity: 0.5 },
-  testoPulsante: { color: Palette.superficie, fontSize: 16, fontWeight: '600' },
   eliminare: { color: Palette.pericolo, textAlign: 'center', fontSize: 14, textDecorationLine: 'underline', marginTop: Spacing.three },
   rigaEta: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  casella: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: Palette.secondario, alignItems: 'center', justifyContent: 'center' },
+  casella: { width: 24, height: 24, borderRadius: Raggio.piccolo, borderWidth: 2, borderColor: Palette.secondario, alignItems: 'center', justifyContent: 'center' },
   casellaPiena: { backgroundColor: Palette.secondario },
-  spunta: { color: Palette.superficie, fontSize: 16, fontWeight: '700' },
   testoEta: { flex: 1, fontSize: 14, color: Palette.testo },
   link: { color: Palette.secondario, textAlign: 'center', fontSize: 15, textDecorationLine: 'underline' },
-  messaggio: { backgroundColor: Palette.avvisoSfondo, borderRadius: 8, padding: Spacing.two, color: Palette.avvisoTesto },
+  messaggio: { backgroundColor: Palette.avvisoSfondo, borderRadius: Raggio.piccolo, padding: Spacing.two, color: Palette.avvisoTesto },
 });
