@@ -4,12 +4,15 @@ import { Palette } from '@/constants/theme';
 type Props = {
   satellite: boolean;
   rilievo: boolean;
+  sentieri: boolean;
   onSatellite: () => void;
   onRilievo: () => void;
+  onSentieri: () => void;
 };
 
-// Due pulsanti sotto i tasti dello zoom: foto satellitari e rilievo 3D (montagne e edifici in prospettiva).
-export function PulsantiMappa({ satellite, rilievo, onSatellite, onRilievo }: Props) {
+// Pulsanti sotto i tasti dello zoom: foto satellitari, rilievo 3D (montagne e edifici in prospettiva) e sentieri ufficiali.
+// Sono indipendenti: per esempio si possono vedere i sentieri sopra il satellite.
+export function PulsantiMappa({ satellite, rilievo, sentieri, onSatellite, onRilievo, onSentieri }: Props) {
   return (
     <View style={styles.colonna} pointerEvents="box-none">
       <Pressable style={[styles.tasto, satellite && styles.attivo]} onPress={onSatellite} accessibilityLabel="Satellite">
@@ -17,6 +20,9 @@ export function PulsantiMappa({ satellite, rilievo, onSatellite, onRilievo }: Pr
       </Pressable>
       <Pressable style={[styles.tasto, rilievo && styles.attivo]} onPress={onRilievo} accessibilityLabel="Rilievo 3D">
         <Text style={[styles.testo, rilievo && styles.testoAttivo]}>3D</Text>
+      </Pressable>
+      <Pressable style={[styles.tasto, sentieri && styles.attivo]} onPress={onSentieri} accessibilityLabel="Sentieri">
+        <Text style={styles.simbolo}>🥾</Text>
       </Pressable>
     </View>
   );

@@ -13,6 +13,11 @@ export default function InformazioniScreen() {
         </Text>
       </View>
 
+      <Text style={styles.sezione}>Età</Text>
+      <Text style={styles.testo}>
+        Per registrarti devi dichiarare di avere almeno 14 anni. È solo una dichiarazione: non verifichiamo l'età e non la salviamo.
+      </Text>
+
       <Text style={styles.sezione}>La tua posizione</Text>
       <Text style={styles.testo}>
         La posizione GPS serve solo sul tuo telefono per orientarti sulla mappa: non viene salvata né inviata.
@@ -25,12 +30,23 @@ export default function InformazioniScreen() {
         (HeiGIT) per calcolarlo. Durante la navigazione la posizione resta nel telefono e viene inviata di nuovo solo
         se serve ricalcolare il percorso. Non la salviamo.
       </Text>
+      <Text style={styles.testo}>
+        Tieni premuto in un punto qualsiasi della mappa per farti portare lì. A piedi l'app preferisce sentieri e strade
+        secondarie ed evita la statale quando può: se ne resta un tratto, te lo dice prima di partire.
+      </Text>
 
       <Text style={styles.sezione}>Luoghi sulla mappa</Text>
       <Text style={styles.testo}>
         Se tocchi "Più informazioni" su un luogo, il suo nome e le sue coordinate (non la tua posizione) vengono
         inviati a Nominatim, il servizio di ricerca di OpenStreetMap. Le informazioni dipendono da ciò che gli utenti
         di OpenStreetMap hanno inserito.
+      </Text>
+
+      <Text style={styles.sezione}>Sentieri</Text>
+      <Text style={styles.testo}>
+        I sentieri mostrati sono quelli della rete ufficiale della Regione, aggiornati al 14 dicembre 2026. Possono
+        essere danneggiati o chiusi, soprattutto in inverno o dopo forti piogge: prima di partire controlla le
+        condizioni.
       </Text>
 
       <Text style={styles.sezione}>Foto dei punti</Text>
@@ -54,6 +70,10 @@ export default function InformazioniScreen() {
       <Text style={styles.testo}>Satellite: EOxCloudless (Sentinel-2, Copernicus) e ortofoto AGEA (CC BY 4.0).</Text>
       <Text style={styles.testo}>Rilievo 3D: Terrain Tiles (Mapzen/Tilezen, dati EU-DEM Copernicus).</Text>
       <Text style={styles.testo}>Percorsi: OpenRouteService (HeiGIT). Informazioni sui luoghi: Nominatim.</Text>
+      <Text style={styles.testo}>
+        Sentieri: Dati forniti dalla Struttura Forestazione e Sentieristica della Regione Autonoma Valle d'Aosta.
+        Licenza CC BY 4.0 (creativecommons.org/licenses/by/4.0). Linee semplificate.
+      </Text>
       <Text style={styles.testo}>Confine della Valle d'Aosta (semplificato): ISTAT, limiti amministrativi 2026 (CC BY 4.0), ridistribuiti da openpolis.</Text>
     </ScrollView>
   );

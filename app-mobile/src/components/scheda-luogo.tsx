@@ -5,7 +5,8 @@ import { Spacing, Palette } from '@/constants/theme';
 import { cercaInfo, type InfoLuogo } from '@/lib/info-luogo';
 import type { Mezzo } from '@/lib/percorso';
 
-export type LuogoMappa = { nome: string; classe?: string; sottoclasse?: string; lat: number; lon: number };
+// "libero" = punto qualsiasi scelto tenendo premuto sulla mappa (non è un luogo con un nome).
+export type LuogoMappa = { nome: string; classe?: string; sottoclasse?: string; lat: number; lon: number; libero?: boolean };
 
 type Props = {
   luogo: LuogoMappa;
@@ -50,7 +51,7 @@ export function SchedaLuogo({ luogo, bottom, onPercorso, onChiudi }: Props) {
   return (
     <View style={[styles.scheda, { bottom }]}>
       <Text style={styles.nome}>{luogo.nome}</Text>
-      <Text style={styles.categoria}>{categoria(luogo)}</Text>
+      <Text style={styles.categoria}>{luogo.libero ? `${luogo.lat.toFixed(5)}, ${luogo.lon.toFixed(5)}` : categoria(luogo)}</Text>
 
       <View style={styles.riga}>
         <Pressable style={[styles.pulsante, styles.blu]} onPress={() => onPercorso(luogo, 'piedi')}>
@@ -61,7 +62,7 @@ export function SchedaLuogo({ luogo, bottom, onPercorso, onChiudi }: Props) {
         </Pressable>
       </View>
 
-      {info === undefined ? (
+      {info === undefined && !luogo.libero ? (
         <Pressable style={styles.scuro} onPress={piuInfo} disabled={cerco}>
           <Text style={styles.testo}>{cerco ? 'Cerco...' : 'Più informazioni'}</Text>
         </Pressable>

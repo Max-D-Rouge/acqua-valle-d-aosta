@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { FormAvviso } from '@/components/form-avviso';
 import { FormPunto } from '@/components/form-punto';
-import { Mappa } from '@/components/mappa';
+import { Mappa, type ToccoSentiero } from '@/components/mappa';
 import { MenuVentaglio } from '@/components/menu-ventaglio';
 import { SchedaAvviso } from '@/components/scheda-avviso';
 import { PulsantiMappa } from '@/components/pulsanti-mappa';
@@ -12,6 +12,7 @@ import { SchedaLuogo, type LuogoMappa } from '@/components/scheda-luogo';
 import { SchedaNavigazione } from '@/components/scheda-navigazione';
 import { SchedaPercorso } from '@/components/scheda-percorso';
 import { SchedaPunto } from '@/components/scheda-punto';
+import { SchedaSentiero } from '@/components/scheda-sentiero';
 import { BottomTabInset, Spacing, Palette } from '@/constants/theme';
 import { useAvvisi } from '@/hooks/use-avvisi';
 import { useNavigazione } from '@/hooks/use-navigazione';
@@ -19,6 +20,7 @@ import { usePunti } from '@/hooks/use-punti';
 import type { PuntoAcqua } from '@/data/punti';
 import { dentroValleDAosta } from '@/lib/confini';
 import { calcolaPercorso, type Mezzo, type Percorso } from '@/lib/percorso';
+import { leggiSentiero } from '@/lib/sentieri';
 import { testoBlocco, useBlocco } from '@/hooks/use-blocco';
 import { useSessione } from '@/hooks/use-sessione';
 
@@ -33,12 +35,16 @@ export default function MappaScreen() {
   // Cosa si sta aggiungendo toccando la mappa: un punto d'acqua o un avviso.
   const [modoScelta, setModoScelta] = useState<'punto' | 'avviso'>('punto');
   const [formAvvisoAperto, setFormAvvisoAperto] = useState(false);
+  const [nomePuntoAvviso, setNomePuntoAvviso] = useState<string | null>(null);
   // "arrivo" serve a ricalcolare il percorso se esci dalla strada durante la navigazione.
-  const [percorso, setPercorso] = useState<{ destinazione: string; arrivo: { lat: number; lon: number }; dati: Percorso; alternativa: Percorso | null } | null>(null);
+  const [percorso, setPercorso] = useState<{ destinazione: string; arrivo: { lat: number; lon: number }; dati: Percorso; alternativa: Percorso | null; libero: boolean } | null>(null);
   const [navigazione, setNavigazione] = useState(false);
   const [satellite, setSatellite] = useState(false);
   const [rilievo, setRilievo] = useState(false);
+  const [sentieri, setSentieri] = useState(false);
   const [luogo, setLuogo] = useState<LuogoMappa | null>(null);
+  // Sentiero toccato sulla mappa; "attivo" = quello mostrato, se nello stesso punto ne passano più di uno.
+  const [sentiero, setSentiero] = useState<(ToccoSentiero & { attivo: number }) | null>(null);
   const [ricalcolo, setRicalcolo] = useState(false);
   const { punti, errore, ricarica } = usePunti();
   const { avvisi, ricarica: ricaricaAvvisi } = useAvvisi();
@@ -57,9 +63,10 @@ export default function MappaScreen() {
       setMessaggio(risultato.errore);
       return;
     }
-    // Si resta sul tipo di percorso scelto (con o senza statale), se ancora disponibile.
-    const nuovo = percorso.dati.evitaStatale && risultato.alternativa ? risultato.alternativa : risultato.percorso;
-    setPercorso({ ...percorso, dati: nuovo, alternativa: null });
+    // Di norma si resta sul percorso che evita la statale; su quello diretto solo se l'utente lo aveva scelto.
+    const volevaDiretto = percorso.alternativa !== null && percorso.alternativa.statale < percorso.dati.statale;
+    if (volevaDiretto && risultato.alternativa) setPercorso({ ...percorso, dati: risultato.alternativa, alternativa: risultato.percorso });
+    else setPercorso({ ...percorso, dati: risultato.percorso, alternativa: risultato.alternativa });
   }
   const { stato: statoNav, errore: erroreNav } = useNavigazione(navigazione, percorso?.dati ?? null, ricalcolaDa);
 
@@ -72,16 +79,45 @@ export default function MappaScreen() {
   // Tocco su un punto o su un avviso: si vede una sola scheda alla volta; tocco sulla mappa vuota = nessuna.
   function scegliLuogo(l: LuogoMappa) {
     setLuogo(l);
+    setSentiero(null);
     setSelezionato(null);
     setAvvisoScelto(null);
   }
+  // Pressione lunga sulla mappa: si apre la scheda del punto scelto. Durante la navigazione non fa niente.
+  function scegliPuntoLibero(p: { lat: number; lon: number }) {
+    if (navigazione) return;
+    setPercorso(null);
+    setMessaggio(null);
+    scegliLuogo({ nome: 'Punto scelto sulla mappa', lat: p.lat, lon: p.lon, libero: true });
+  }
   function scegliPunto(id: string | null) {
     setLuogo(null);
+    setSentiero(null);
     setSelezionato(id);
     setAvvisoScelto(null);
   }
+  function scegliSentiero(tocco: ToccoSentiero) {
+    if (percorso) return; // con un percorso aperto resta visibile la sua scheda
+    setLuogo(null);
+    setSelezionato(null);
+    setAvvisoScelto(null);
+    setSentiero({ ...tocco, attivo: tocco.numeri[0] });
+  }
+  // Tocco sulla mappa mentre si sceglie una posizione. Un avviso su un sentiero va proprio sulla linea del sentiero.
+  function toccaScelta(p: { lat: number; lon: number }, s: ToccoSentiero | null) {
+    const dati = s && modoScelta === 'avviso' ? leggiSentiero(s.numeri[0]) : null;
+    if (s && dati) dopoScelta({ lat: s.lat, lon: s.lon }, `sentiero ${dati.segnavia ? `${dati.segnavia}, ` : ''}${dati.nome}`);
+    else dopoScelta(p);
+  }
+  // Tocco su un punto d'acqua: se si sta mettendo un avviso, l'avviso va su quel punto; altrimenti si apre la scheda.
+  function toccaPunto(id: string | null) {
+    const p = sceltaAttiva && modoScelta === 'avviso' ? punti?.find((x) => x.id === id) : undefined;
+    if (p) dopoScelta({ lat: p.lat, lon: p.lon }, p.nome);
+    else scegliPunto(id);
+  }
   function scegliAvviso(id: string | null) {
     setLuogo(null);
+    setSentiero(null);
     setAvvisoScelto(id);
     setSelezionato(null);
   }
@@ -106,14 +142,14 @@ export default function MappaScreen() {
 
   // Percorso a piedi verso un punto. La posizione si chiede solo quando si tocca "Percorso sentieri"
   // e viene mandata al servizio dei percorsi insieme alla destinazione; non viene salvata.
-  async function percorsoVerso(p: { nome: string; lat: number; lon: number }, mezzo: Mezzo) {
+  async function percorsoVerso(p: { nome: string; lat: number; lon: number; libero?: boolean }, mezzo: Mezzo) {
     setMessaggio(null);
     const { status } = await Location.requestForegroundPermissionsAsync();
     if (status !== 'granted') {
       setMessaggio("Senza il permesso di posizione non posso calcolare il percorso.");
       return;
     }
-    setMessaggio('Calcolo il percorso...');
+    setMessaggio(mezzo === 'piedi' ? 'Cerco un percorso su sentieri e strade secondarie...' : 'Calcolo il percorso...');
     let partenza: { lat: number; lon: number };
     try {
       const { coords } = await Location.getCurrentPositionAsync({});
@@ -130,7 +166,7 @@ export default function MappaScreen() {
     }
     setMessaggio(null);
     setSelezionato(null);
-    setPercorso({ destinazione: p.nome, arrivo: { lat: p.lat, lon: p.lon }, dati: risultato.percorso, alternativa: risultato.alternativa });
+    setPercorso({ destinazione: p.nome, arrivo: { lat: p.lat, lon: p.lon }, dati: risultato.percorso, alternativa: risultato.alternativa, libero: p.libero ?? false });
   }
 
   // Aggiungere un punto richiede l'accesso: se non sei collegato ti rimandiamo al Profilo.
@@ -146,6 +182,7 @@ export default function MappaScreen() {
     setMessaggio(null);
     setSelezionato(null);
     setAvvisoScelto(null);
+    setSentiero(null);
     setModoScelta('punto');
     setSceltaAttiva(true);
   }
@@ -163,12 +200,13 @@ export default function MappaScreen() {
     setMessaggio(null);
     setSelezionato(null);
     setAvvisoScelto(null);
+    setSentiero(null);
     setModoScelta('avviso');
     setSceltaAttiva(true);
   }
 
   // Il punto è stato toccato sulla mappa: si apre il modulo con quelle coordinate.
-  function dopoScelta(p: { lat: number; lon: number }) {
+  function dopoScelta(p: { lat: number; lon: number }, nomePunto: string | null = null) {
     // Fuori dalla Valle d'Aosta non si può aggiungere un punto: si torna alla mappa con un messaggio.
     if (!dentroValleDAosta(p.lat, p.lon)) {
       setSceltaAttiva(false);
@@ -176,6 +214,7 @@ export default function MappaScreen() {
       return;
     }
     setPosizioneScelta(p);
+    setNomePuntoAvviso(nomePunto);
     setSceltaAttiva(false);
     if (modoScelta === 'avviso') setFormAvvisoAperto(true);
     else setFormAperto(true);
@@ -195,7 +234,7 @@ export default function MappaScreen() {
   return (
     <View style={styles.container}>
       {punti ? (
-        <Mappa punti={punti} avvisi={avvisi} percorso={percorso?.dati.coordinate ?? null} posizione={navigazione ? statoNav.posizione ?? posizione : posizione} segui={navigazione} satellite={satellite} rilievo={rilievo} onSelectLuogo={scegliLuogo} onSelect={scegliPunto} onSelectAvviso={scegliAvviso} sceltaAttiva={sceltaAttiva} onScelta={dopoScelta} />
+        <Mappa punti={punti} avvisi={avvisi} percorso={percorso?.dati.coordinate ?? null} posizione={navigazione ? statoNav.posizione ?? posizione : posizione} segui={navigazione} satellite={satellite} rilievo={rilievo} sentieri={sentieri} onSelectLuogo={scegliLuogo} onSelect={toccaPunto} onSelectAvviso={scegliAvviso} onPressioneLunga={scegliPuntoLibero} segnaposto={luogo?.libero ? luogo : percorso?.libero ? percorso.arrivo : null} sceltaAttiva={sceltaAttiva} onScelta={toccaScelta} onSelectSentiero={scegliSentiero} sentieroScelto={sentiero?.attivo ?? null} />
       ) : (
         <Text style={styles.caricamento}>
           {errore ? `Errore nel caricare i punti: ${errore}` : 'Carico i punti...'}
@@ -211,10 +250,10 @@ export default function MappaScreen() {
         ]}
       />
       )}
-      <PulsantiMappa satellite={satellite} rilievo={rilievo} onSatellite={() => setSatellite(!satellite)} onRilievo={() => setRilievo(!rilievo)} />
+      <PulsantiMappa satellite={satellite} rilievo={rilievo} sentieri={sentieri} onSatellite={() => setSatellite(!satellite)} onRilievo={() => setRilievo(!rilievo)} onSentieri={() => { setSentieri(!sentieri); setSentiero(null); }} />
       {sceltaAttiva ? (
         <View style={styles.banner}>
-          <Text style={styles.testoBanner}>{modoScelta === 'avviso' ? "Tocca la mappa dove vuoi mettere l'avviso" : 'Tocca la mappa dove si trova il punto'}</Text>
+          <Text style={styles.testoBanner}>{modoScelta === 'avviso' ? "Tocca una fontana, un sentiero o la mappa dove vuoi mettere l'avviso" : 'Tocca la mappa dove si trova il punto'}</Text>
           <Pressable onPress={() => setSceltaAttiva(false)}>
             <Text style={styles.annulla}>Annulla</Text>
           </Pressable>
@@ -223,12 +262,22 @@ export default function MappaScreen() {
       {messaggio ? <Text style={[styles.messaggio, navigazione && { top: 190 }]}>{messaggio}</Text> : null}
       <FormPunto posizione={posizioneScelta} visibile={formAperto} onChiudi={() => setFormAperto(false)} onSalvato={dopoSalvataggio} />
 
-      <FormAvviso posizione={posizioneScelta} visibile={formAvvisoAperto} onChiudi={() => setFormAvvisoAperto(false)} onSalvato={dopoAvviso} />
+      <FormAvviso posizione={posizioneScelta} nomePunto={nomePuntoAvviso} visibile={formAvvisoAperto} onChiudi={() => setFormAvvisoAperto(false)} onSalvato={dopoAvviso} />
 
       {avviso && <SchedaAvviso key={avviso.id} avviso={avviso} bottom={BottomTabInset + Spacing.four} onRimosso={() => { setAvvisoScelto(null); ricaricaAvvisi(); }} />}
       {percorso && !navigazione && <SchedaPercorso destinazione={percorso.destinazione} percorso={percorso.dati} alternativa={percorso.alternativa} onScegli={(dati, altra) => setPercorso({ ...percorso, dati, alternativa: altra })} bottom={BottomTabInset + Spacing.four} onAvvia={() => setNavigazione(true)} onChiudi={() => setPercorso(null)} />}
       {percorso && navigazione && <SchedaNavigazione destinazione={percorso.destinazione} percorso={percorso.dati} stato={statoNav} ricalcolo={ricalcolo} errore={erroreNav} bottom={BottomTabInset + Spacing.four} onTermina={terminaNavigazione} />}
       {luogo && !percorso && !punto && <SchedaLuogo key={`${luogo.lat},${luogo.lon}`} luogo={luogo} bottom={BottomTabInset + Spacing.four} onPercorso={(l, m) => { setLuogo(null); percorsoVerso(l, m); }} onChiudi={() => setLuogo(null)} />}
+      {sentiero && !percorso && (
+        <SchedaSentiero
+          numeri={sentiero.numeri}
+          attivo={sentiero.attivo}
+          onCambia={(numero) => setSentiero({ ...sentiero, attivo: numero })}
+          bottom={BottomTabInset + Spacing.four}
+          onPercorso={() => { setSentiero(null); percorsoVerso({ nome: leggiSentiero(sentiero.attivo)?.nome ?? 'sentiero', lat: sentiero.lat, lon: sentiero.lon, libero: true }, 'piedi'); }}
+          onChiudi={() => setSentiero(null)}
+        />
+      )}
       {punto && !percorso && <SchedaPunto key={punto.id} punto={punto} ricarica={ricarica} bottom={BottomTabInset + Spacing.four} onPercorso={percorsoVerso} />}
     </View>
   );

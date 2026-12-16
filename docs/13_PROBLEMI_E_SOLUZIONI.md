@@ -47,9 +47,25 @@ Qui si registrano gli errori importanti: cosa è successo, cosa significa, causa
 - **Non ancora chiarito**: se ORS ha ricevuto e applicato le zone da evitare. Aggiunti messaggi `[percorso]` nel Terminale di Expo; vanno letti dopo una prova (il test con le righe stampate non è stato ancora fatto).
 - **Esito**: da compilare. Decisione di prodotto in attesa di Max (vedi D33: limite di distanza + avviso).
 
+- **Aggiornamento 2026-12-16**: trovato un difetto nel nostro metodo. Le zone da evitare coprivano anche gli incroci, quindi bloccavano gli attraversamenti e le stradine laterali. Corretto (vedi D36, aggiornamento 2026-12-16); migliora nella simulazione, da provare con il servizio vero.
+
 ## PS-004 - La prova del confine (SQL 15) dava "function dentro_valle_daosta(...) does not exist"
 - **Cosa significa**: PostgreSQL non trova una funzione con quel nome e con quei tipi di parametri.
 - **Prima ipotesi (SBAGLIATA)**: i numeri della prova erano `numeric` e la funzione vuole `double precision`. Ho aggiunto la conversione `::double precision`, ma l'errore è rimasto identico.
 - **Causa vera**: la funzione non esisteva proprio, perché il file 15 non era ancora stato eseguito (controllo: `select proname from pg_proc where proname = 'dentro_valle_daosta'` -> nessuna riga).
 - **Lezione**: prima di cambiare il codice, verificare che quello che si sta chiamando esista davvero; avevo affermato che la funzione esisteva senza controllarlo.
 - **Stato**: da eseguire prima il file 15, poi rieseguire la prova.
+
+## PS-005 - Con i sentieri accesi il percorso a piedi non compariva
+- **Sintomo**: nella prova in un browser, con il livello sentieri acceso, la linea blu del percorso non veniva disegnata.
+- **Causa**: il codice controllava `map.isStyleLoaded()`, che può tornare `false` anche dopo l'avvio, mentre si caricano dati. In quel caso aspettava l'evento `load`, che però avviene una volta sola ed era già passato.
+- **Soluzione**: una variabile `mappaPronta`, messa a `true` quando arriva `load`, usata per percorso, satellite e 3D.
+- **Stato**: corretto prima della prova sul telefono; nel browser il percorso compare in 6 casi su 6 (prima 3 su 6).
+
+## PS-006 - "Non trovo un percorso" per qualsiasi punto
+- **Sintomo** (Max, 2026-12-16, telefono): qualunque punto si scelga, l'app dice che non trova un percorso.
+- **Causa**: OpenRouteService ha spento il vecchio indirizzo `api.openrouteservice.org` il 24 novembre 2026 (annuncio ufficiale: https://ask.openrouteservice.org/t/url-api-openrouteservice-org-removed/8189). L'app lo usava ancora.
+- **Perché non si capiva**: l'app mostrava lo stesso messaggio per quasi tutti gli errori del servizio.
+- **Soluzione**: nuovo indirizzo `https://api.heigit.org/openrouteservice`; la chiave resta la stessa. Ora "non trovo un percorso" compare solo quando è vero; negli altri casi si vede il numero dell'errore.
+- **Lezione**: un servizio esterno può cambiare o chiudere; i messaggi d'errore devono distinguere le cause.
+- **Stato**: risolto, provato sul telefono da Max il 2026-12-16 ("funziona alla grande"). Vale anche per Mayo, quando riceverà la modifica.

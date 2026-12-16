@@ -810,6 +810,13 @@ Il servizio non sa se c'è il marciapiede: l'app può dire quanta statale c'è, 
 - File: `lib/percorso.ts`, `components/scheda-percorso.tsx`, `app/index.tsx`. Compila (tsc senza errori nuovi); provata da Max sul telefono.
 - I marciapiedi su OpenStreetMap: lavoro separato, non iniziato.
 
+### D36 - Aggiornamento 2026-12-16: prima il percorso senza statale, e verso qualsiasi punto (richiesta di Max; provato sul telefono da Max)
+- **Cosa cambia**: a piedi l'app propone subito il percorso su sentieri e strade secondarie; quello diretto sulla statale resta come seconda scelta. Prima era il contrario.
+- **Punto qualsiasi**: tenendo premuto mezzo secondo sulla mappa si apre una scheda con "A piedi" e "In auto". La posizione si chiede solo quando si tocca uno dei due pulsanti.
+- **Metodo corretto**: le zone da evitare ora coprono solo la parte centrale di ogni pezzetto di statale. Prima coprivano anche gli incroci e quindi bloccavano gli attraversamenti e le stradine laterali. I tratti sotto i 30 m contano come attraversamenti. Tentativi da 3 a 6.
+- **Misura** (simulazione di Claude sui dati OSM Aosta-Verrès, 40 percorsi casuali tra 0,8 e 8 km in linea d'aria che nel percorso diretto usano più di 200 m di statale): statale media 565 m nel percorso diretto, 198 m col metodo vecchio, 63 m col nuovo; lunghezza media 6,0 / 6,8 / 7,2 km; quasi senza statale (50 m o meno) 27 su 40 prima, 33 su 40 ora.
+- **Limiti**: la simulazione usa pesi scelti da noi, non quelli veri di OpenRouteService. La statale non si può sempre evitare: in quel caso resta l'avviso. Fino a 7 richieste per percorso (in media circa 3). Se il punto è lontano da sentieri e strade, il percorso finisce prima e la scheda dice quanto manca.
+
 ## D37 - Blocco degli utenti e valutazione delle segnalazioni (APPROVATA 2026-11-16; database eseguito e provato, app non ancora provata)
 Sostituisce la proposta D32.
 
@@ -834,7 +841,7 @@ Le risposte di Max del 2026-11-16. I blocchi stanno in una tabella `blocchi` sep
 - Dopo il SQL, una persona può fare più segnalazioni contro lo stesso account, ma una sola alla volta in attesa.
 - Provato il 2026-11-16 con `database/prove/14_prova_blocchi.sql` (utenti finti, tutto annullato): 9 controlli su 9 superati (conferme, respinte, stessa persona, segnalazione in attesa doppia, avviso bloccato/non bloccato). NON provati: il messaggio nell'app e l'arrivo delle email.
 
-## D38 - Confine vero della Valle d'Aosta (2026-11-16; app: Mayo, provata su iPhone; database: database eseguito e provato 14/14; app di Mayo provata su iPhone, merge ancora da fare)
+## D38 - Confine vero della Valle d'Aosta (2026-11-16; app: Mayo, provata su iPhone; database: database eseguito e provato 14/14; app di Mayo provata su iPhone; dopo il merge Max vede la linea del confine sulla mappa)
 
 ### Problema
 Il controllo "il punto è in Valle d'Aosta?" usava un rettangolo (lat 45.46-45.99, lon 6.80-7.95, file 09 e 10): includeva zone di Piemonte, Svizzera e Francia.
@@ -874,3 +881,90 @@ Oggetto `Palette` in `constants/theme.ts` organizzato secondo la regola 60-30-10
 - Esclusi: la mappa (`mappa.tsx`, colori dentro la pagina web della mappa), i colori dei marker, il tema chiaro/scuro del modello iniziale e alcuni colori usati una sola volta.
 - Prossimo passo: scegliere una palette (accento più distinto dal blu scuro) e cambiare solo i valori di `Palette`.
 
+## D40 - Nessuna età minima per usare l'app (2026-11-16)
+
+### Decisione
+Possono registrarsi e usare l'app anche i minorenni, senza verifica dell'età. Motivo dato da Max: non c'è niente di rischioso che possano fare. (Coerente con la risposta già riferita il 2026-10-26: "non c'è un'età minima", `docs/01_PROGETTO.md` §19.)
+
+### Problema
+Servizi e leggi possono porre limiti d'età; l'app ha account, contenuti pubblici e foto.
+
+### Alternative
+- Età minima con dichiarazione al momento della registrazione.
+- Verifica dell'età (costosa e invasiva: non adatta).
+- Nessuna età minima (scelta).
+
+### Cosa può fare un utente (verificato leggendo i file SQL e l'app)
+- Può: aggiungere punti (nome, descrizione e nota di testo libero), votare, creare avvisi con una nota, caricare foto, segnalare utenti, punti e foto, scegliere un nome utente pubblico.
+- Non può: scrivere messaggi privati agli altri, chattare, vedere email o posizione degli altri, contattare altri utenti. L'email non è pubblica e la posizione non viene salvata.
+
+### Motivazione
+Non esistono funzioni di contatto tra utenti, quindi i rischi tipici per i minori (contatti con sconosciuti) non ci sono. I rischi che restano riguardano i contenuti pubblici, non il contatto.
+
+### Conseguenze e limiti (onestà)
+- "Niente da fare" non è del tutto esatto: restano testo libero, nome utente pubblico e foto. Le foto possono mostrare persone riconoscibili, anche minorenni; mitigazione: segnalazione delle foto (motivo "persone riconoscibili"), blocchi, valutazione degli admin. La moderazione è manuale e non immediata.
+- Da verificare con il docente e per la pubblicazione: se l'informativa privacy e la base giuridica richiedono un'età per il consenso (in Italia la soglia per i servizi online dovrebbe essere 14 anni: informazione NON verificata sulla fonte ufficiale).
+- Il requisito dei 18 anni di OpenFreeMap (D08) riguarda **chi integra il servizio**, cioè voi sviluppatori, non gli utenti: questa decisione non lo risolve ed è ancora aperto verso il docente.
+- Se in futuro si aggiunge qualunque funzione di contatto tra utenti (commenti, messaggi), questa decisione va riaperta.
+
+### D40 - Aggiornamento 2026-11-25: età minima autodichiarata (14 anni)
+- **Scelta di Max**: alla registrazione c'è una casella "Dichiaro di avere almeno 14 anni"; senza la casella non ci si registra. Scartate le soglie 16 e 18 e il consenso del genitore.
+- **Cosa cambia rispetto a prima**: D40 diceva "nessuna età minima". Ora c'è una soglia dichiarata, ma **non verificata e non salvata** (nessuna data di nascita nel database): meno dati raccolti.
+- **Limiti**: chiunque può spuntare la casella senza avere 14 anni; vale solo per le nuove registrazioni, gli account già esistenti non sono stati toccati; il valore 14 è la soglia che credo valga in Italia per il consenso online, ma **non è verificato su una fonte ufficiale**: da confermare con il docente prima di pubblicare.
+- **File**: `app/profilo.tsx` (costante `ETA_MINIMA`), `app/informazioni.tsx` (sezione "Età"). Compila; NON ancora provato sul telefono.
+- **Resta aperto**: il requisito dei 18 anni di OpenFreeMap per chi integra il servizio (D08).
+
+## D41 - IA sulle foto (2026-11-25; scelta di direzione, NON implementata)
+
+### Decisione
+Controllare le foto con modelli di intelligenza artificiale che girano sul telefono, in due passi: prima "ci sono persone?" con un modello già pronto; poi "è una fontana?" con un modello allenato da noi.
+
+### Problema
+Le foto possono mostrare persone riconoscibili o non c'entrare con il punto; oggi l'unico controllo sono le segnalazioni, manuali e lente.
+
+### Alternative
+- Solo segnalazioni (stato attuale).
+- Solo modello fontana allenato da noi; tutto insieme; controllo sul server (più costoso).
+- Scelta: persone con modello già pronto (passo 1), poi modello fontana allenato (passo 2).
+
+### Motivazione
+Il passo 1 non richiede dati né allenamento e la foto non esce dal telefono. Il passo 2 è un buon argomento di studio ma richiede molte foto classificate.
+
+### Conseguenze e limiti
+- Il controllo avvisa ("sembra che ci siano persone: caricare lo stesso?"), non blocca: sul telefono può essere aggirato e sbaglia.
+- I modelli sul telefono richiedono probabilmente una versione dell'app costruita a parte (non Expo Go): DA VERIFICARE nella documentazione prima di implementare.
+- Da fare prima di implementare: verificare tecnologia, licenze e costi (regola 13), scegliere il modello, definire quante foto servono per il passo 2.
+- Il passo 1 ha avuto solo la direzione approvata: nessun codice scritto.
+
+### D41 - Verifica della tecnologia per il passo 1 (2026-11-25)
+- **Cosa si può controllare davvero**: le *facce* (persone riconoscibili), non "una persona di spalle o lontana". È comunque la parte che conta per la privacy.
+- **Candidato**: `@infinitered/react-native-mlkit-face-detection` (usa ML Kit di Google), licenza MIT (verificata su npm), versione 5.0.0, ultimo aggiornamento 2025-11-17. Funziona su una foto salvata sul telefono (indirizzo locale), che è quello che ci dà il selettore delle foto. Documentazione: docs.infinite.red/react-native-mlkit.
+- **Alternativa più generale** (riconosce anche persone intere, ma richiede un modello `.tflite` e più codice): `react-native-fast-tflite` (MIT, versione 3.0.1, aggiornata 2026-04-21).
+- **Verificato**: pacchetti esistenti, licenza MIT, nessun costo, input da file locale.
+- **NON verificato**: compatibilità con il nostro Expo SDK 58 e React Native 0.88 (l'ultimo aggiornamento del pacchetto è di un anno fa); piattaforme iOS e Android supportate (la pagina non lo dice); se i dati restano sul telefono (la pagina non lo conferma: è la mia aspettativa per ML Kit, da controllare); termini di Google per ML Kit.
+- **Conseguenza pratica**: è un modulo nativo, quindi **non funziona in Expo Go**; serve una versione dell'app costruita a parte (`npx expo run:ios` / `run:android`, con Xcode o Android Studio). Se il codice entra nel ramo `dev-studente-A`, chi apre l'app con Expo Go potrebbe vedere un errore: per questo il primo tentativo va fatto su un ramo separato.
+- **Passo proposto**: prova su ramo `prova-ia-foto`: installare il pacchetto, costruire l'app di sviluppo, controllare 3-4 foto (con e senza volti). Se funziona si porta nel ramo principale; se no si scarta senza danni.
+
+
+## D42 - Sentieri ufficiali come livello della mappa (2026-12-16; richiesta da Max, provata sul telefono da Max; da confermare con Mayo)
+
+### Problema
+Mostrare sulla mappa i sentieri ufficiali della Regione senza rallentare l'avvio dell'app.
+
+### Alternative
+- Scaricare i sentieri da Supabase: aggiornabili senza una nuova versione dell'app, ma serve internet e consuma traffico.
+- Mettere il GeoJSON completo nell'app: semplice, ma 2,9 MB.
+- Mettere nell'app un file compresso con solo segnavia, difficoltà e linea: 0,5 MB (scelta).
+
+### Scelta
+Pulsante 🥾 sotto "3D", indipendente dal satellite. Il file `app-mobile/src/data/sentieri-vda.json` è creato da `strumenti/sentieri_geojson.py`. La pagina della mappa chiede i dati all'app solo la prima volta che si accende il livello.
+
+### Motivazione
+I sentieri cambiano di rado. I colori seguono la difficoltà (T, E, EE, EEA); dove due sentieri si sovrappongono si vede il più difficile, per prudenza.
+
+### Conseguenze e limiti
+- Per aggiornare i sentieri bisogna rieseguire lo script e distribuire di nuovo l'app.
+- I sentieri si possono toccare (scheda con i dati) e si può mettere un avviso sulla loro linea. L'avviso salva solo le coordinate, non il collegamento al sentiero.
+- Per i sentieri divisi in più pezzi (`TDB_S1`, `25_S9`) i tempi non si mostrano, perché ogni pezzo riporta il tempo totale.
+- L'app non sa se un sentiero è chiuso: c'è un avviso nella schermata Informazioni.
+- Il percorso a piedi continua a usare OpenRouteService, non questi sentieri (vedi D33).

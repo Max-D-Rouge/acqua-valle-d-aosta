@@ -12,6 +12,24 @@ La prima versione (0.1.0) verrà registrata quando il progetto dell'app sarà cr
 
 - Colori dell'app raccolti in `Palette` (`constants/theme.ts`), senza cambiare l'aspetto (D39). Provato sul telefono da Max.
 
+- Documentazione: aggiunti i documenti di studio 02, 03, 04, 05, 06, 09, 10, 12 e 14 (bozza) in `docs/`.
+
+- Dati: sentieri ufficiali della Regione in `dati-sentieri/sentieri.geojson`, creati con `strumenti/sentieri_geojson.py`.
+
+- Mappa: pulsante 🥾 per mostrare i sentieri ufficiali, colorati per difficoltà, con legenda (D42). Provato sul telefono da Max.
+
+- Percorso a piedi: l'app propone per primo quello su sentieri e strade secondarie; il diretto sulla statale resta una seconda scelta (D36). Provato sul telefono da Max.
+
+- Corretto: i percorsi non funzionavano più perché OpenRouteService ha cambiato indirizzo (PS-006). Provato sul telefono da Max.
+
+- Sentieri: toccandone uno si evidenzia e si apre la scheda (nome, segnavia, difficoltà, lunghezza, tempi, periodo) con "Portami qui a piedi". Provato sul telefono da Max.
+
+- Avvisi: si possono mettere anche su un punto d'acqua o su un sentiero, toccandolo. Provato sul telefono da Max.
+
+- Mappa: tenendo premuto su un punto qualsiasi si può chiedere il percorso fin lì. Provato sul telefono da Max.
+
+- Registrazione: casella "Dichiaro di avere almeno 14 anni" (non verificata né salvata) e sezione "Età" nelle Informazioni (D40). Non ancora provato sul telefono.
+
 ### Aggiunto (2026-11-06 / 2026-11-09)
 - Accesso, registrazione e uscita con email e password tramite Supabase Auth; la sessione resta salvata sul telefono (schermata Profilo, sostituisce la demo "Explore").
 - Menu a ventaglio in basso a sinistra con le azioni "Dove sono" e "Aggiungi punto".

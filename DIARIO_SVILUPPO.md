@@ -996,3 +996,69 @@ Nessuno (da fare a cura di Max).
 - Limite: le 14 località sono lontane dal confine, tranne Cervinia; la precisione vicino al bordo (circa 100 m per la semplificazione) non è stata misurata. Non è stata provata dall'app l'aggiunta di un punto vicino al confine.
 - Fase confine (D38) per il database: eseguita e provata. Resta il merge del ramo di Mayo con la parte dell'app.
 
+## 2026-11-16 (15:58) - Studente A (Max) - Commit, merge con Mayo e push
+- Commit 987880f (30 file) su `dev-studente-A`; merge di `origin/dev-studente-B` senza conflitti (merge f10cda4: `mappa.tsx`, `lib/confini.ts`, `data/confine-vda.ts`, una riga in `informazioni.tsx`); push riuscito (8fc91a1..f10cda4).
+- Type-check dopo il merge (eseguito da Claude): nessun errore nuovo, restano i 2 già noti (`app-tabs.web.tsx`, `mappa.tsx` per i tipi di WebView).
+- NON ancora provato sul telefono dopo il merge: linea tratteggiata del confine e, in generale, che la mappa funzioni come prima.
+- Fuori dal commit di proposito: `.claude/`, `CLAUDE.md`, `Claude outputs/`, `.tsc-out.txt`, `presentazioni/`, `strumenti/__pycache__/`.
+- 15:56 - Max ha provato l'app dopo il merge: la linea del confine è visibile sulla mappa. Altri controlli (punti, gruppi, satellite) non dettagliati.
+
+## 2026-11-16 (16:20) - Studente A (Max) - Documenti di studio mancanti
+- Creati: `docs/02_ARCHITETTURA.md`, `03_DATABASE.md`, `04_FRONTEND.md`, `05_BACKEND.md`, `06_MAPPA_OSM.md`, `09_GESTIONE_PUNTI.md`, `10_GESTIONE_IMMAGINI.md`, `12_TEST.md`, `14_PREPARAZIONE_ESAME.md` (bozza). Ora la struttura di `docs/` prevista dalle istruzioni è completa (esiste anche `15_TECNOLOGIE.md`).
+- Scritti leggendo i file SQL, i hook e le librerie dell'app; la tabella dei test in `12_TEST.md` riporta solo le prove davvero fatte.
+- Trovate incoerenze, segnate nei documenti: D08 (provider tessere) ancora "da decidere" ma il codice usa OpenFreeMap; i punti non si possono modificare né cancellare dall'app (nessuna regola nel database).
+- Non ancora riletti da Max e Mayo: sono da studiare e correggere.
+
+## 2026-11-16 (16:25) - Studente A (Max) - Rilettura dei documenti e età minima (D40)
+- Rilettura dei 9 documenti nuovi contro i file: tutti i percorsi citati esistono; confermati 50 m, 5 foto per punto, 10 foto al giorno e scadenza avvisi. Il resto è basato sulla lettura dei file SQL e del codice, non su prove nuove.
+- Decisione di Max: nessuna età minima perché i minorenni non possono fare nulla di rischioso. Registrata come D40, con i limiti: restano foto, testi liberi e nome utente pubblico; la soglia d'età per il consenso privacy NON è verificata; il requisito dei 18 anni di OpenFreeMap riguarda gli sviluppatori e resta aperto.
+
+## 2026-11-25 (10:30) - Studente A (Max) - Età autodichiarata e direzione per l'IA sulle foto
+- Decisioni di Max: casella "almeno 14 anni" alla registrazione (D40 aggiornata); IA sulle foto in due passi, prima persone con modello pronto, poi fontana con modello allenato da noi (D41).
+- Modificati: `app/profilo.tsx`, `app/informazioni.tsx`, `DECISIONI_TECNICHE.md`, `docs/09`, `docs/14`. Test: tsc senza errori nuovi; NON provato sul telefono.
+- Non fatto: nessun codice per l'IA; da verificare tecnologia e licenze prima.
+- 10:45 - Verifica tecnologia per il passo 1 dell'IA (D41): cercato su npm e nelle documentazioni; candidato face detection ML Kit (MIT), richiede una versione dell'app costruita a parte; compatibilità con Expo SDK 58 NON verificata. Nessun codice scritto.
+
+
+## 2026-12-16 (10:50) - Studente A (Max) - Sentieri ufficiali della Regione in GeoJSON
+- Obiettivo: rendere usabili dall'app i dati di `dati-sentieri/sentieri.zip` (Rete Sentieri VDA, licenza CC BY 4.0).
+- Creati da Claude: `strumenti/sentieri_geojson.py` e `dati-sentieri/sentieri.geojson` (1.099 sentieri, 2,9 MB, circa 0,6 MB compresso). Lo zip non è stato modificato.
+- Problema: lo shapefile usa coordinate ED50 / UTM 32N, non latitudine e longitudine. Soluzione: usare il KMZ, già in WGS84, e prendere i dati descrittivi dal `.dbf`.
+- Test (eseguiti da Claude): conversione del KMZ confrontata con un calcolo indipendente, differenza massima sotto 5 cm; scostamento massimo dopo la semplificazione 5,4 m, misurato su 100 sentieri.
+- Limiti: i nomi `minuti_andata` e `minuti_ritorno` sono dedotti dai dati, non da una documentazione della Regione; i tempi di `TDB_S1` e `25_S9` non sono affidabili, perché il sentiero è diviso in più pezzi e ognuno riporta il tempo totale.
+- NON fatto: nessuna modifica all'app; il file non è ancora stato provato sulla mappa. Nessun commit.
+- Da fare: decidere con Mayo se mostrare i sentieri nell'app (collegato a D33) e, in quel caso, inserire l'attribuzione alla Regione e il link alla licenza.
+
+## 2026-12-16 (11:05) - Studente A (Max) - Pulsante "Sentieri" sulla mappa (D42)
+- Richiesta di Max: un livello sentieri da accendere e spegnere, oltre al satellite.
+- Creato: `app-mobile/src/data/sentieri-vda.json` (0,5 MB). Modificati: `mappa.tsx`, `pulsanti-mappa.tsx`, `index.tsx`, `informazioni.tsx` (avviso e crediti), `strumenti/sentieri_geojson.py`.
+- Test (eseguiti da Claude): pagina della mappa aperta in un browser con sfondo finto e sentieri veri; accensione, spegnimento, satellite prima e dopo i sentieri, percorso sopra i sentieri; coordinate uguali al GeoJSON. Type-check: nessun errore nuovo, restano i 2 già noti.
+- Problema trovato e corretto: PS-005.
+- NON provato: telefono, sfondo vero della mappa, 3D insieme ai sentieri. Nessun commit.
+
+## 2026-12-16 (11:25) - Studente A (Max) - Percorso a piedi senza statale verso qualsiasi punto (D36)
+- Richiesta di Max: tenere premuto sulla mappa e farsi portare lì a piedi, su sentieri o strade secondarie e non sulla statale.
+- Modificati: `lib/percorso.ts`, `mappa.tsx`, `scheda-luogo.tsx`, `scheda-percorso.tsx`, `index.tsx`, `informazioni.tsx`.
+- Test (eseguiti da Claude): pressione lunga in un browser con tocchi simulati (dito fermo, trascinamento, due dita, segnaposto, tocco breve); calcolo dei percorsi simulato su 40 casi con dati OSM veri, risultati in D36. Type-check: nessun errore nuovo.
+- NON provato: telefono e servizio OpenRouteService vero. Nessun commit.
+- Imparato: per evitare una strada non bisogna bloccare gli incroci, altrimenti si bloccano anche le strade che la attraversano.
+
+## 2026-12-16 (11:50) - Studente A (Max) - Percorsi bloccati: cambiato l'indirizzo del servizio (PS-006)
+- Max ha provato sul telefono: nessun percorso veniva calcolato. Causa: il vecchio indirizzo di OpenRouteService è stato spento il 24 novembre 2026.
+- Modificato: `lib/percorso.ts` (nuovo indirizzo, messaggi d'errore distinti). Type-check senza errori nuovi. NON ancora provato con il servizio vero. Nessun commit.
+
+## 2026-12-16 (12:05) - Studente A (Max) - Percorsi provati; avvisi sui punti esistenti
+- Max ha provato sul telefono dopo il cambio di indirizzo (PS-006): "funziona alla grande". Non è stato dettagliato quali casi ha provato.
+- Richiesta di Max: poter mettere un avviso su un punto già esistente, non solo vicino.
+- Modificati: `index.tsx` (toccando un punto mentre si mette un avviso, l'avviso prende le sue coordinate), `form-avviso.tsx` (mostra il nome del punto), `mappa.tsx` (il simbolo "!" va nell'angolo dell'icona).
+- Nessuna modifica al database: l'avviso salva le stesse coordinate del punto, non un collegamento al punto.
+- Test (eseguiti da Claude): tocchi simulati in un browser su fontana e avviso sovrapposti; type-check senza errori nuovi. NON provati: telefono e salvataggio. Nessun commit.
+
+## 2026-12-16 (12:15) - Studente A (Max) - Sentieri selezionabili (D42)
+- Richiesta di Max: poter selezionare anche i sentieri.
+- Creati: `lib/sentieri.ts`, `components/scheda-sentiero.tsx`. Modificati: `mappa.tsx`, `index.tsx`, `form-avviso.tsx`, `strumenti/sentieri_geojson.py` (più dati nel file dell'app).
+- Test (eseguiti da Claude): tocchi simulati in un browser su 19 sentieri veri nella zona di Cogne, tutti riconosciuti, 14 con più sentieri nello stesso punto; type-check senza errori nuovi. NON provato sul telefono. Nessun commit.
+
+## 2026-12-16 (12:15) - Studente A (Max) - Prova sul telefono e commit
+- Max ha provato sul telefono le modifiche di oggi: "funziona". Non è stato dettagliato quali casi ha provato.
+- Commit su `dev-studente-A`. Lasciato fuori `dati-sentieri/sentieri.zip` (25 MB, aggiunto al `.gitignore`): per rieseguire `strumenti/sentieri_geojson.py` serve averlo nella cartella.

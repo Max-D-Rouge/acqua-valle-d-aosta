@@ -36,10 +36,15 @@ export function SchedaPercorso({ destinazione, percorso, alternativa, onScegli, 
       ) : percorso.mezzo === 'piedi' ? (
         <Text style={styles.ok}>Nessun tratto importante su strada statale.</Text>
       ) : null}
+      {percorso.distanzaFinaleM > 30 ? (
+        <Text style={styles.avviso}>
+          ⚠ Il percorso finisce a circa {formattaDistanza(percorso.distanzaFinaleM)} in linea d'aria dal punto scelto: oltre non risultano sentieri o strade.
+        </Text>
+      ) : null}
       {alternativa ? (
         <Pressable style={styles.alternativa} onPress={() => onScegli(alternativa, percorso)}>
           <Text style={styles.testoAlternativa}>
-            {alternativa.statale < percorso.statale ? 'Vedi il percorso che evita la statale' : 'Vedi il percorso più diretto'}: {formattaDistanza(alternativa.distanzaM)} · circa {formattaDurata(alternativa.durataS)}
+            {alternativa.statale < percorso.statale ? 'Torna al percorso che evita la statale' : 'Vedi il percorso più diretto'}: {formattaDistanza(alternativa.distanzaM)} · circa {formattaDurata(alternativa.durataS)}
             {alternativa.statale > 50 ? `, statale ${formattaDistanza(alternativa.statale)}` : ', senza statale'}
           </Text>
         </Pressable>

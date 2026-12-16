@@ -9,12 +9,14 @@ type Props = {
   visibile: boolean;
   // Posizione scelta toccando la mappa.
   posizione: { lat: number; lon: number } | null;
+  // Nome del punto d'acqua o del sentiero su cui si mette l'avviso; null = posizione libera sulla mappa.
+  nomePunto: string | null;
   onChiudi: () => void;
   onSalvato: () => void;
 };
 
 // Modulo rapido per un avviso: si sceglie il tipo, la nota è facoltativa. L'avviso dura 48 ore (database/10_avvisi.sql).
-export function FormAvviso({ visibile, posizione, onChiudi, onSalvato }: Props) {
+export function FormAvviso({ visibile, posizione, nomePunto, onChiudi, onSalvato }: Props) {
   const [tipo, setTipo] = useState<TipoAvviso>('sentiero_chiuso');
   const [nota, setNota] = useState('');
   const [messaggio, setMessaggio] = useState<string | null>(null);
@@ -46,6 +48,7 @@ export function FormAvviso({ visibile, posizione, onChiudi, onSalvato }: Props) 
       <KeyboardAvoidingView style={styles.sfondo} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <View style={styles.foglio}>
           <Text style={styles.titolo}>Nuovo avviso</Text>
+          {nomePunto ? <Text style={styles.nota}>Su: {nomePunto}</Text> : null}
           <Text style={styles.nota}>Resta visibile sulla mappa per 48 ore.</Text>
           <View style={styles.riga}>
             {TIPI_AVVISO.map((t) => (

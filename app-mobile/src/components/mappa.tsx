@@ -6,6 +6,10 @@ import type { Avviso } from '@/data/avvisi';
 import { CONFINE_VDA } from '@/data/confine-vda';
 import { ICONE_PUNTI } from '@/data/icone-punti';
 import type { PuntoAcqua } from '@/data/punti';
+import { datiPerMappa } from '@/lib/sentieri';
+
+// Punto di un sentiero toccato: i numeri dei sentieri che passano lì (dal più vicino) e le coordinate sulla linea.
+export type ToccoSentiero = { numeri: number[]; lat: number; lon: number };
 
 type Props = {
   punti: PuntoAcqua[];
@@ -22,13 +26,23 @@ type Props = {
   satellite: boolean;
   // true = rilievo 3D (montagne e edifici in prospettiva).
   rilievo: boolean;
+  // true = sentieri ufficiali della Regione disegnati sopra la mappa.
+  sentieri: boolean;
   // Tocco su un luogo della mappa di base (negozio, ristorante, rifugio...).
   onSelectLuogo: (luogo: { nome: string; classe?: string; sottoclasse?: string; lat: number; lon: number }) => void;
   // Chiamata quando si tocca un punto (id) o la mappa vuota (null).
   onSelect: (id: string | null) => void;
+  // Pressione lunga in un punto qualsiasi della mappa: si può chiedere il percorso fin lì.
+  onPressioneLunga: (posizione: { lat: number; lon: number }) => void;
+  // Segnaposto blu sul punto scelto con la pressione lunga; null = nessuno.
+  segnaposto: { lat: number; lon: number } | null;
   // Quando è true, il prossimo tocco sulla mappa sceglie la posizione di un nuovo punto.
   sceltaAttiva: boolean;
-  onScelta: (posizione: { lat: number; lon: number }) => void;
+  // "sentiero" c'è solo se il tocco è su un sentiero visibile.
+  onScelta: (posizione: { lat: number; lon: number }, sentiero: ToccoSentiero | null) => void;
+  onSelectSentiero: (tocco: ToccoSentiero) => void;
+  // Numero del sentiero da evidenziare; null = nessuno.
+  sentieroScelto: number | null;
 };
 
 const COLORI = {
@@ -53,6 +67,8 @@ function creaHtml(punti: PuntoAcqua[], avvisi: Avviso[]) {
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <style>
   html, body, #mappa { margin: 0; height: 100%; }
+  /* Con la pressione lunga il telefono non deve selezionare testo o aprire menu. */
+  #mappa { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
   /* Tasti zoom alla stessa altezza del pulsante "Dove sono" (top: 60 in index.tsx; i 10px di margine sono già di MapLibre). */
   .maplibregl-ctrl-top-right { top: 50px; }
   .io { width: 18px; height: 18px; border-radius: 50%; background: #2563eb; border: 3px solid #fff; box-shadow: 0 0 0 6px rgba(37,99,235,.25); }
@@ -60,11 +76,15 @@ function creaHtml(punti: PuntoAcqua[], avvisi: Avviso[]) {
   /* Segnaposto dei punti d'acqua (immagini PNG): 37x46 px, la punta in basso è la posizione esatta. */
   .icona { width: 37px; height: 46px; background-size: contain; background-repeat: no-repeat; cursor: pointer; }
   .grappolo { border-radius: 50%; background: #18395a; border: 3px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.5); color: #fff; font-weight: 700; font-family: sans-serif; display: flex; align-items: center; justify-content: center; box-sizing: border-box; cursor: pointer; }
+  /* Legenda dei sentieri: si vede solo quando il livello è acceso. */
+  #legenda { display: none; position: absolute; top: 60px; left: 10px; background: #fff; border-radius: 8px; padding: 6px 9px; font: 12px/18px sans-serif; color: #18395a; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
+  #legenda i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
   .pin { width: 22px; height: 22px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); }
 </style>
 </head>
 <body>
 <div id="mappa"></div>
+<div id="legenda"></div>
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script>
   var PUNTI = ${dati};
@@ -167,6 +187,8 @@ function creaHtml(punti: PuntoAcqua[], avvisi: Avviso[]) {
     map.on('sourcedata', function (e) {
       if (e.sourceId === 'punti' && map.isSourceLoaded('punti')) aggiornaSegnapunti();
     });
+    mappaPronta = true;
+    applicaSentieri();
   });
   AVVISI.forEach(function (a) {
     var el = document.createElement('div');
@@ -176,7 +198,10 @@ function creaHtml(punti: PuntoAcqua[], avvisi: Avviso[]) {
       e.stopPropagation();
       invia({ tipo: 'avviso', id: a.id });
     });
-    new maplibregl.Marker({ element: el }).setLngLat([a.lon, a.lat]).addTo(map);
+    // Avviso messo proprio su un punto d'acqua: il simbolo va nell'angolo dell'icona, così si possono toccare entrambi.
+    var suPunto = PUNTI.some(function (p) { return Math.abs(p.lat - a.lat) < 1e-6 && Math.abs(p.lon - a.lon) < 1e-6; });
+    if (suPunto) el.style.zIndex = 1;
+    new maplibregl.Marker({ element: el, offset: suPunto ? [20, -44] : [0, 0] }).setLngLat([a.lon, a.lat]).addTo(map);
   });
   // Modalità "scegli posizione": il tocco sulla mappa manda le coordinate all'app.
   var sceltaAttiva = false;
@@ -185,14 +210,41 @@ function creaHtml(punti: PuntoAcqua[], avvisi: Avviso[]) {
     sceltaAttiva = attiva;
     if (!attiva && marcatoreScelta) { marcatoreScelta.remove(); marcatoreScelta = null; }
   }
+  // Pressione lunga (mezzo secondo con un dito fermo): manda le coordinate all'app.
+  var timerPressione = null, inizioPressione = null, ignoraClic = false;
+  function annullaPressione() { clearTimeout(timerPressione); timerPressione = null; }
+  map.on('touchstart', function (e) {
+    annullaPressione();
+    ignoraClic = false;
+    // Non vale con due dita (zoom), sopra un segnaposto o mentre si sceglie dove aggiungere un punto.
+    if (sceltaAttiva || e.points.length !== 1 || e.originalEvent.target.closest('.maplibregl-marker')) return;
+    inizioPressione = e.point;
+    timerPressione = setTimeout(function () {
+      timerPressione = null;
+      ignoraClic = true; // il "click" che arriva alzando il dito non deve chiudere la scheda appena aperta
+      invia({ tipo: 'pressione-lunga', lat: e.lngLat.lat, lon: e.lngLat.lng });
+    }, 500);
+  });
+  map.on('touchmove', function (e) {
+    if (timerPressione && e.point.dist(inizioPressione) > 10) annullaPressione();
+  });
+  map.on('touchend', annullaPressione);
+  map.on('touchcancel', annullaPressione);
+  // Chiamata dall'app (injectJavaScript): mette il segnaposto sul punto scelto, o lo toglie se non riceve coordinate.
+  var marcatoreLibero = null;
+  function impostaSegnaposto(p) {
+    if (marcatoreLibero) { marcatoreLibero.remove(); marcatoreLibero = null; }
+    if (p) marcatoreLibero = new maplibregl.Marker({ color: '#2563eb' }).setLngLat([p.lon, p.lat]).addTo(map);
+  }
   map.on('click', function (e) {
+    if (ignoraClic) { ignoraClic = false; return; }
     if (sceltaAttiva) {
       if (marcatoreScelta) marcatoreScelta.remove();
       var el = document.createElement('div');
       el.className = 'pin';
       el.style.background = '#2563eb';
       marcatoreScelta = new maplibregl.Marker({ element: el }).setLngLat(e.lngLat).addTo(map);
-      invia({ tipo: 'scelta', lat: e.lngLat.lat, lon: e.lngLat.lng });
+      invia({ tipo: 'scelta', lat: e.lngLat.lat, lon: e.lngLat.lng, sentiero: sentieriVicini(e.point) });
     } else {
       // Tocco su un luogo della mappa di base (negozio, ristorante...)? Cerchiamo nel livello "poi" attorno al dito.
       var r = 14;
@@ -203,7 +255,9 @@ function creaHtml(punti: PuntoAcqua[], avvisi: Avviso[]) {
         var c = f.geometry.type === 'Point' ? f.geometry.coordinates : [e.lngLat.lng, e.lngLat.lat];
         invia({ tipo: 'luogo', nome: f.properties.name, classe: f.properties['class'], sottoclasse: f.properties.subclass, lat: c[1], lon: c[0], proprieta: f.properties });
       } else {
-        invia({ tipo: 'deseleziona' });
+        var sentiero = sentieriVicini(e.point);
+        if (sentiero) invia({ tipo: 'sentiero', sentiero: sentiero });
+        else invia({ tipo: 'deseleziona' });
       }
     }
   });
@@ -226,7 +280,8 @@ function creaHtml(punti: PuntoAcqua[], avvisi: Avviso[]) {
       coords.forEach(function (c) { limiti.extend(c); });
       if (adatta) map.fitBounds(limiti, { padding: 60, duration: 800 });
     }
-    if (map.isStyleLoaded()) disegna(); else map.once('load', disegna);
+    // mappaPronta e non isStyleLoaded(): quest'ultima torna false anche dopo, mentre si caricano i sentieri.
+    if (mappaPronta) disegna(); else map.once('load', disegna);
   }
   function togliPercorso() {
     if (map.getLayer('percorso-linea')) map.removeLayer('percorso-linea');
@@ -254,6 +309,8 @@ function creaHtml(punti: PuntoAcqua[], avvisi: Avviso[]) {
     if (satelliteCreato) return;
     var primaScritte;
     map.getStyle().layers.forEach(function (l) { if (!primaScritte && l.type === 'symbol') primaScritte = l.id; });
+    // Se i sentieri ci sono già, il satellite va sotto di loro, altrimenti li coprirebbe.
+    if (map.getLayer('sentieri-bordo')) primaScritte = 'sentieri-bordo';
     LIVELLI_SATELLITE.forEach(function (l) {
       // Le ortofoto AGEA non esistono a zoom bassi (il server risponde 400): non le chiediamo sotto zoom 12.
       var minzoom = l.id === 'sat-sentinel' ? 0 : 12;
@@ -290,7 +347,7 @@ function creaHtml(punti: PuntoAcqua[], avvisi: Avviso[]) {
   }
   // Se lo stile sta ancora caricando aspettiamo 'idle', ma una sola volta: tocchi ripetuti non si accumulano.
   function richiediStato() {
-    if (map.isStyleLoaded()) { applicaStato(); return; }
+    if (mappaPronta) { applicaStato(); return; }
     if (inAttesa) return;
     inAttesa = true;
     map.once('idle', function () { inAttesa = false; applicaStato(); });
@@ -299,6 +356,105 @@ function creaHtml(punti: PuntoAcqua[], avvisi: Avviso[]) {
   function impostaSatellite(attivo) { voglioSatellite = !!attivo; richiediStato(); }
   // Chiamata dall'app (injectJavaScript): rilievo 3D. Le quote vengono da Terrain Tiles (AWS Open Data, dati Mapzen/Tilezen).
   function imposta3D(attivo) { voglio3D = !!attivo; richiediStato(); }
+
+  // Sentieri ufficiali della Regione, colorati per difficoltà (scala CAI).
+  var DIFFICOLTA = [
+    { sigla: 'T', nome: 'Turistico', colore: '#1f9d55' },
+    { sigla: 'E', nome: 'Escursionistico', colore: '#e07b00' },
+    { sigla: 'EE', nome: 'Esperti', colore: '#d00000' },
+    { sigla: 'EEA', nome: 'Esperti attrezzati', colore: '#111111' }
+  ];
+  var LIVELLI_SENTIERI = ['sentieri-bordo', 'sentieri-scelto', 'sentieri-linea', 'sentieri-numero'];
+  var voglioSentieri = false, mappaPronta = false, datiSentieri = null, sentieroScelto = -1;
+  // Le linee arrivano compresse ("encoded polyline", vedi strumenti/sentieri_geojson.py): qui tornano coordinate.
+  function decodifica(testo) {
+    var coordinate = [], i = 0, lat = 0, lon = 0;
+    function differenza() {
+      var valore = 0, spostamento = 0, b;
+      do { b = testo.charCodeAt(i++) - 63; valore |= (b & 31) << spostamento; spostamento += 5; } while (b >= 32);
+      return valore & 1 ? ~(valore >> 1) : valore >> 1;
+    }
+    while (i < testo.length) { lat += differenza(); lon += differenza(); coordinate.push([lon / 1e5, lat / 1e5]); }
+    return coordinate;
+  }
+  function creaSentieri() {
+    var sigle = DIFFICOLTA.map(function (d) { return d.sigla; });
+    var colore = ['match', ['get', 'difficolta']];
+    DIFFICOLTA.forEach(function (d) { colore.push(d.sigla, d.colore); });
+    colore.push('#7a8590'); // difficoltà non indicata
+    map.addSource('sentieri', {
+      type: 'geojson',
+      attribution: "Dati forniti dalla Struttura Forestazione e Sentieristica della Regione Autonoma Valle d'Aosta (CC BY 4.0, linee semplificate)",
+      data: {
+        type: 'FeatureCollection',
+        features: datiSentieri.map(function (s, numero) {
+          // "ordine": dove due sentieri si sovrappongono si vede il colore di quello più difficile.
+          return { type: 'Feature', properties: { numero: numero, segnavia: s[0] || '', difficolta: s[1] || '', ordine: sigle.indexOf(s[1]) }, geometry: { type: 'LineString', coordinates: decodifica(s[2]) } };
+        })
+      }
+    });
+    var primaScritte;
+    map.getStyle().layers.forEach(function (l) { if (!primaScritte && l.type === 'symbol') primaScritte = l.id; });
+    var forma = { 'line-join': 'round', 'line-cap': 'round' };
+    // Bordo bianco sotto la linea: così si legge anche sopra le foto satellitari.
+    map.addLayer({ id: 'sentieri-bordo', type: 'line', source: 'sentieri', layout: forma,
+      paint: { 'line-color': '#ffffff', 'line-opacity': 0.8, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 1.5, 12, 4, 16, 7] } }, primaScritte);
+    // Alone giallo sotto il sentiero scelto.
+    map.addLayer({ id: 'sentieri-scelto', type: 'line', source: 'sentieri', layout: forma, filter: ['==', ['get', 'numero'], sentieroScelto],
+      paint: { 'line-color': '#facc15', 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 6, 12, 10, 16, 14] } }, primaScritte);
+    map.addLayer({ id: 'sentieri-linea', type: 'line', source: 'sentieri',
+      layout: { 'line-join': 'round', 'line-cap': 'round', 'line-sort-key': ['get', 'ordine'] },
+      paint: { 'line-color': colore, 'line-width': ['interpolate', ['linear'], ['zoom'], 8, 0.8, 12, 2.2, 16, 4] } }, primaScritte);
+    map.addLayer({ id: 'sentieri-numero', type: 'symbol', source: 'sentieri', minzoom: 12, filter: ['!=', ['get', 'segnavia'], ''],
+      layout: { 'symbol-placement': 'line', 'symbol-spacing': 300, 'text-field': ['get', 'segnavia'], 'text-font': ['Noto Sans Bold'], 'text-size': 12 },
+      paint: { 'text-color': '#18395a', 'text-halo-color': '#ffffff', 'text-halo-width': 2 } }, 'confine-linea');
+  }
+  function applicaSentieri() {
+    if (!mappaPronta) return; // ci riprova da sola al termine del caricamento
+    if (voglioSentieri && !datiSentieri) { invia({ tipo: 'servono-sentieri' }); return; }
+    if (voglioSentieri && !map.getSource('sentieri')) creaSentieri();
+    if (map.getSource('sentieri')) {
+      LIVELLI_SENTIERI.forEach(function (id) { map.setLayoutProperty(id, 'visibility', voglioSentieri ? 'visible' : 'none'); });
+    }
+    var legenda = document.getElementById('legenda');
+    legenda.innerHTML = DIFFICOLTA.map(function (d) { return '<div><i style="background:' + d.colore + '"></i>' + d.sigla + ' - ' + d.nome + '</div>'; }).join('');
+    legenda.style.display = voglioSentieri ? 'block' : 'none';
+  }
+  // Cerca i sentieri sotto il dito (entro 14 px). Restituisce i loro numeri, dal più vicino, e il punto esatto sulla linea del primo.
+  function sentieriVicini(punto) {
+    if (!voglioSentieri || !map.getLayer('sentieri-linea')) return null;
+    var r = 14, visti = {}, trovati = [];
+    map.queryRenderedFeatures([[punto.x - r, punto.y - r], [punto.x + r, punto.y + r]], { layers: ['sentieri-linea'] }).forEach(function (f) {
+      var n = f.properties.numero;
+      if (visti[n]) return; // lo stesso sentiero può comparire in più tessere
+      visti[n] = true;
+      var migliore = { numero: n, distanza: Infinity, x: 0, y: 0 }, prima = null;
+      decodifica(datiSentieri[n][2]).forEach(function (c) {
+        var q = map.project(c);
+        if (prima) {
+          var dx = q.x - prima.x, dy = q.y - prima.y, quadrato = dx * dx + dy * dy;
+          var t = quadrato === 0 ? 0 : Math.max(0, Math.min(1, ((punto.x - prima.x) * dx + (punto.y - prima.y) * dy) / quadrato));
+          var x = prima.x + t * dx, y = prima.y + t * dy, d = Math.hypot(punto.x - x, punto.y - y);
+          if (d < migliore.distanza) migliore = { numero: n, distanza: d, x: x, y: y };
+        }
+        prima = q;
+      });
+      trovati.push(migliore);
+    });
+    if (trovati.length === 0) return null;
+    trovati.sort(function (a, b) { return a.distanza - b.distanza; });
+    var dove = map.unproject([trovati[0].x, trovati[0].y]);
+    return { numeri: trovati.slice(0, 6).map(function (s) { return s.numero; }), lat: dove.lat, lon: dove.lng };
+  }
+  // Chiamata dall'app (injectJavaScript): evidenzia un sentiero; -1 = nessuno.
+  function evidenziaSentiero(numero) {
+    sentieroScelto = numero;
+    if (map.getLayer('sentieri-scelto')) map.setFilter('sentieri-scelto', ['==', ['get', 'numero'], numero]);
+  }
+  // Chiamata dall'app (injectJavaScript): mostra o nasconde i sentieri.
+  function impostaSentieri(attivo) { voglioSentieri = !!attivo; applicaSentieri(); }
+  // Chiamata dall'app in risposta a 'servono-sentieri': i dati arrivano una volta sola.
+  function riceviSentieri(dati) { datiSentieri = dati; applicaSentieri(); }
 
   // Chiamata dall'app (injectJavaScript): mostra il pallino blu e porta la mappa lì.
   var marcatoreUtente = null;
@@ -318,7 +474,7 @@ function creaHtml(punti: PuntoAcqua[], avvisi: Avviso[]) {
 </html>`;
 }
 
-export function Mappa({ punti, avvisi, percorso, posizione, segui, satellite, rilievo, onSelectLuogo, onSelect, onSelectAvviso, sceltaAttiva, onScelta }: Props) {
+export function Mappa({ punti, avvisi, percorso, posizione, segui, satellite, rilievo, sentieri, onSelectLuogo, onSelect, onSelectAvviso, onPressioneLunga, segnaposto, sceltaAttiva, onScelta, onSelectSentiero, sentieroScelto }: Props) {
   const html = useMemo(() => creaHtml(punti, avvisi), [punti, avvisi]);
   const webviewRef = useRef<WebView>(null);
 
@@ -349,6 +505,25 @@ export function Mappa({ punti, avvisi, percorso, posizione, segui, satellite, ri
     webviewRef.current?.injectJavaScript(`if (typeof imposta3D === 'function') { imposta3D(${rilievo}); } true;`);
   }, [rilievo, html]);
 
+  // Sentieri accesi o spenti. Si richiama anche a fine caricamento, perché la pagina riparte da zero quando cambiano i punti.
+  function aggiornaSentieri() {
+    webviewRef.current?.injectJavaScript(`if (typeof impostaSentieri === 'function') { impostaSentieri(${sentieri}); } true;`);
+  }
+  useEffect(aggiornaSentieri, [sentieri]);
+
+  // Sentiero evidenziato.
+  function aggiornaSentieroScelto() {
+    webviewRef.current?.injectJavaScript(`if (typeof evidenziaSentiero === 'function') { evidenziaSentiero(${sentieroScelto ?? -1}); } true;`);
+  }
+  useEffect(aggiornaSentieroScelto, [sentieroScelto]);
+
+  // Segnaposto del punto scelto con la pressione lunga.
+  function aggiornaSegnaposto() {
+    const p = segnaposto ? JSON.stringify({ lat: segnaposto.lat, lon: segnaposto.lon }) : 'null';
+    webviewRef.current?.injectJavaScript(`if (typeof impostaSegnaposto === 'function') { impostaSegnaposto(${p}); } true;`);
+  }
+  useEffect(aggiornaSegnaposto, [segnaposto?.lat, segnaposto?.lon]);
+
   // Attiva o spegne la modalità "scegli posizione" dentro la pagina della mappa.
   useEffect(() => {
     webviewRef.current?.injectJavaScript(
@@ -362,8 +537,12 @@ export function Mappa({ punti, avvisi, percorso, posizione, segui, satellite, ri
       if (msg.tipo === 'seleziona') onSelect(msg.id);
       else if (msg.tipo === 'avviso') onSelectAvviso(msg.id);
       else if (msg.tipo === 'deseleziona') onSelect(null);
-      else if (msg.tipo === 'scelta') onScelta({ lat: msg.lat, lon: msg.lon });
-      else if (msg.tipo === 'luogo') {
+      else if (msg.tipo === 'pressione-lunga') onPressioneLunga({ lat: msg.lat, lon: msg.lon });
+      else if (msg.tipo === 'scelta') onScelta({ lat: msg.lat, lon: msg.lon }, msg.sentiero ?? null);
+      else if (msg.tipo === 'sentiero') onSelectSentiero(msg.sentiero);
+      else if (msg.tipo === 'servono-sentieri') {
+        webviewRef.current?.injectJavaScript(`riceviSentieri(${JSON.stringify(datiPerMappa())}); true;`);
+      } else if (msg.tipo === 'luogo') {
         // Le proprietà complete le scriviamo nel Terminale di Expo per vedere quali dati offre la mappa.
         console.log('[mappa] luogo', JSON.stringify(msg.proprieta));
         onSelectLuogo({ nome: msg.nome, classe: msg.classe, sottoclasse: msg.sottoclasse, lat: msg.lat, lon: msg.lon });
@@ -380,6 +559,11 @@ export function Mappa({ punti, avvisi, percorso, posizione, segui, satellite, ri
       originWhitelist={['*']}
       source={{ html }}
       onMessage={gestisciMessaggio}
+      onLoadEnd={() => {
+        aggiornaSentieri();
+        aggiornaSegnaposto();
+        aggiornaSentieroScelto();
+      }}
     />
   );
 }
