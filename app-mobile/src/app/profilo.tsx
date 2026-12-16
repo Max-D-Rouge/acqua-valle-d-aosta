@@ -6,6 +6,9 @@ import { useProfilo } from '@/hooks/use-profilo';
 import { useSessione } from '@/hooks/use-sessione';
 import { supabase } from '@/lib/supabase';
 
+// Età minima per registrarsi (D40). È solo una dichiarazione dell'utente: l'età non viene verificata né salvata.
+const ETA_MINIMA = 14;
+
 export default function ProfiloScreen() {
   const { sessione, caricamento } = useSessione();
   const [registrazione, setRegistrazione] = useState(false);
@@ -16,11 +19,16 @@ export default function ProfiloScreen() {
   const { nomeUtente, caricamento: caricamentoProfilo, salva } = useProfilo(sessione?.user.id ?? null);
   const [nuovoNome, setNuovoNome] = useState('');
   const [cambiaNome, setCambiaNome] = useState(false);
+  const [dichiaroEta, setDichiaroEta] = useState(false);
 
   async function invia() {
     setMessaggio(null);
     if (!email.trim() || password.length < 6) {
       setMessaggio('Inserisci un\'email e una password di almeno 6 caratteri.');
+      return;
+    }
+    if (registrazione && !dichiaroEta) {
+      setMessaggio(`Per registrarti devi dichiarare di avere almeno ${ETA_MINIMA} anni.`);
       return;
     }
     setOccupato(true);
@@ -155,6 +163,12 @@ export default function ProfiloScreen() {
         value={password}
         onChangeText={setPassword}
       />
+      {registrazione ? (
+        <Pressable style={styles.rigaEta} onPress={() => setDichiaroEta(!dichiaroEta)}>
+          <View style={[styles.casella, dichiaroEta && styles.casellaPiena]}>{dichiaroEta ? <Text style={styles.spunta}>✓</Text> : null}</View>
+          <Text style={styles.testoEta}>Dichiaro di avere almeno {ETA_MINIMA} anni.</Text>
+        </Pressable>
+      ) : null}
       {messaggio ? <Text style={styles.messaggio}>{messaggio}</Text> : null}
       <Pressable style={[styles.pulsante, occupato && styles.disattivo]} onPress={invia} disabled={occupato}>
         <Text style={styles.testoPulsante}>{registrazione ? 'Registrati' : 'Accedi'}</Text>
@@ -186,6 +200,11 @@ const styles = StyleSheet.create({
   disattivo: { opacity: 0.5 },
   testoPulsante: { color: Palette.superficie, fontSize: 16, fontWeight: '600' },
   eliminare: { color: Palette.pericolo, textAlign: 'center', fontSize: 14, textDecorationLine: 'underline', marginTop: Spacing.three },
+  rigaEta: { flexDirection: 'row', alignItems: 'center', gap: 10 },
+  casella: { width: 24, height: 24, borderRadius: 6, borderWidth: 2, borderColor: Palette.secondario, alignItems: 'center', justifyContent: 'center' },
+  casellaPiena: { backgroundColor: Palette.secondario },
+  spunta: { color: Palette.superficie, fontSize: 16, fontWeight: '700' },
+  testoEta: { flex: 1, fontSize: 14, color: Palette.testo },
   link: { color: Palette.secondario, textAlign: 'center', fontSize: 15, textDecorationLine: 'underline' },
   messaggio: { backgroundColor: Palette.avvisoSfondo, borderRadius: 8, padding: Spacing.two, color: Palette.avvisoTesto },
 });
