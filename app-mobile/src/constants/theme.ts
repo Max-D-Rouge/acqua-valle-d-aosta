@@ -37,10 +37,13 @@ export const Palette = {
   testo: '#4a5560',
   testoSfumato: '#7a8590',
   testoTenue: '#6b7680',
-  // 10% - colore d'accento (pulsanti e azioni principali)
-  accento: '#2563eb',
+  // 10% - colore d'accento (pulsanti e azioni principali). Sopra va il blu scuro: il bianco non si leggerebbe.
+  accento: '#22d3ee',
+  // posizione, percorso e link (stesso blu del pallino GPS sulla mappa)
+  posizione: '#2563eb',
   // colori di servizio
   avviso: '#b45309',
+  avvisoVivo: '#f59e0b', // come il segnaposto degli avvisi sulla mappa
   avvisoSfondo: '#fff3cd',
   avvisoTesto: '#5c4400',
   pericolo: '#d64545',
@@ -48,8 +51,10 @@ export const Palette = {
   pericoloTesto: '#8f1d1d',
   ok: '#1f9d55',
   okTesto: '#17703f',
+  // link sul blu scuro
+  cielo: '#7dd3fc',
   // testo meno importante sopra il blu scuro
-  suScuro: '#cfdbe6',
+  suScuro: '#9ec5ff',
   // riquadro di una foto che si sta caricando
   fotoVuota: '#e5edf3',
 } as const;

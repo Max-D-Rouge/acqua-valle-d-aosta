@@ -19,7 +19,7 @@ Un'unica base di codice per iOS e Android, senza dover imparare due linguaggi (D
 |---|---|
 | Mappa e tutto ciò che ci sta sopra | `app/index.tsx` |
 | Profilo, login, registrazione, eliminazione account | `app/profilo.tsx` |
-| Informazioni, privacy, crediti | `app/informazioni.tsx` |
+| Informazioni, privacy, crediti (menu a tendina: `components/tendina.tsx`) | `app/informazioni.tsx` |
 | Scheda di un punto (voti, foto, percorso) | `components/scheda-punto.tsx` |
 | Scheda di un luogo toccato sulla mappa | `components/scheda-luogo.tsx` |
 | Aggiungere un punto / un avviso | `components/form-punto.tsx`, `form-avviso.tsx` |

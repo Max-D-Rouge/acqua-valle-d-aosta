@@ -37,7 +37,7 @@ Da concordare: ognuno deve saper spiegare anche la parte dell'altro in modo semp
 7. **Cosa fa l'app con la mia posizione?** La usa solo con l'app aperta; non la salviamo; per il percorso partono solo partenza e arrivo verso ORS (vedi `08_GPS`).
 8. **Perché la mappa è OpenStreetMap?** Dati liberi (ODbL, attribuzione); non usiamo i server pubblici di openstreetmap.org per le tessere (D07); usiamo OpenFreeMap, senza garanzie di continuità.
 9. **Come funziona il percorso a piedi?** ORS, profilo escursionistico; se passa sulla statale l'app lo dice (metri e tratto più lungo) e propone un'alternativa (D36). I dati OSM sui marciapiedi sono troppo incompleti (91% non indicato) per decidere dove c'è il marciapiede.
-10. **Cosa non funziona o non è provato?** Android, email di avviso (PS-002), EXIF delle foto, bordo del confine, test automatici. Vedi `12_TEST`.
+10. **Cosa non funziona o non è provato?** Android, email di avviso (PS-002), EXIF delle foto, test automatici. Vedi `12_TEST`.
 11b. **Possono usare l'app anche i minorenni?** Chi ha almeno 14 anni dichiarati sì (casella alla registrazione, non verificata né salvata, D40): gli utenti non possono contattarsi tra loro; i rischi che restano (foto con persone riconoscibili, testi liberi, nome utente pubblico) sono limitati da segnalazioni, blocchi e valutazione degli admin. Da verificare con il docente l'aspetto privacy.
 11. **Perché avete tolto i mezzi pubblici?** L'app si usa a piedi o in auto, con la tenda: i mezzi pubblici non fanno parte dell'uso previsto, quindi la funzione è stata scartata.
 12. **Come lavorate in due?** Rami `dev-studente-A` e `dev-studente-B`, merge verso `main` concordati (vedi `11_GIT`).

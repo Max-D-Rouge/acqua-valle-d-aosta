@@ -992,4 +992,93 @@ Le emoji cambiano aspetto da un telefono all'altro e non seguono i nostri colori
 ### Conseguenze
 - Per aggiungere un'icona si aggiunge una riga in `icona.tsx`.
 - I colori principali non sono cambiati: la scelta di una nuova palette resta aperta (D39).
+- Aggiornamento 2026-12-17 (richiesta di Max): rimessi gli azzurri tolti con questa modifica, ora in `Palette` come `cielo` e `suScuro`. Forme e icone restano quelle di D43; i colori dei comandi sono in D45.
 - Logo e schermata d'avvio sono ancora quelli del modello Expo: non toccati, da decidere.
+
+## D44 - Foto aggiornate dei punti (2026-12-16; richiesta da Max; database eseguito; Max riferisce "fatto" (Supabase e telefono), senza dettagli; da confermare con Mayo)
+
+### Problema
+Le foto erano nascoste sotto "Maggiori informazioni", un punto nuovo ne aveva una sola e, arrivati a 5, nessuno poteva più aggiungerne: se una fontana veniva rifatta restavano le foto vecchie.
+
+### Alternative
+- Sostituire la foto più vecchia con quella nuova: semplice, ma chiunque potrebbe cancellare le foto degli altri.
+- Far approvare ogni foto da Max o Mayo: più sicuro, ma lento e manuale.
+- Aggiungere la foto nuova in cima alla fila e tenere le vecchie (scelta).
+
+### Scelta
+Colonna `cambiamento` in `foto_punti` (`database/16_foto_aggiornate.sql`): rifatta, danneggiata, non c'è più, altro. Limiti: una foto aggiornata al giorno per utente sullo stesso punto, 15 foto in tutto per punto.
+
+### Motivazione
+Si vede subito com'è il punto adesso e si conserva la sua storia. Il database controlla i limiti, perché l'app si può aggirare.
+
+### Conseguenze
+- La foto aggiornata non cambia da sola i dati del punto: per "funziona / non funziona" restano i voti.
+- A 15 foto serve che un amministratore ne tolga qualcuna dal pannello di Supabase.
+- Più foto = più spazio e traffico (piano gratuito: 1 GB e 5 GB, verificati il 2026-11-11). Le miniature ora si caricano a ogni apertura della scheda.
+- Prima di eseguire il file 16 l'app funziona: solo le foto aggiornate danno errore.
+
+## D45 - Colori più vivi per i comandi principali (2026-12-17; richiesta da Max; Max riferisce "fatto" (Supabase e telefono), senza dettagli; da confermare con Mayo)
+
+### Problema
+Il blu dei pulsanti (`#2563eb`) era vicino al blu scuro dei titoli: i comandi più usati non spiccavano. I cerchi dei gruppi di fontane avevano il bordo bianco.
+
+### Alternative
+- Turchese scuro con scritte bianche: leggibile ma spento.
+- Colorare tutti i pulsanti: se tutto spicca, non spicca niente.
+- Turchese vivo con scritte blu scuro, solo sull'azione principale (scelta).
+
+### Scelta
+- `accento` diventa `#22d3ee`: pulsante del menu, "Aggiungi" e tutti i pulsanti principali.
+- "Dove sono" usa il blu del pallino GPS (`posizione`), "Avviso" l'arancione degli avvisi sulla mappa (`avvisoVivo`).
+- Cerchi dei gruppi: bordo turchese, con un filo bianco esterno per staccarli dal satellite.
+
+### Motivazione
+Sul turchese il blu scuro ha contrasto 6,6:1 (minimo consigliato WCAG 4,5:1), il bianco solo 1,8:1. Il turchese non somiglia a verde, rosso e grigio dei segnaposti.
+
+### Conseguenze
+- Sul turchese non si scrive mai in bianco. Link e percorso restano blu.
+- Il bordo dei gruppi è uguale per tutti: non dice se l'acqua è potabile.
+- Nella mappa (`mappa.tsx`) il turchese è scritto a mano: se cambia `accento`, va cambiato anche lì.
+
+## D46 - Confine dettagliato ISTAT (2026-12-17; superata lo stesso giorno da D47, mai pubblicata)
+
+### Problema
+Il contorno di D38 era semplificato a circa 100 m (279 punti): da vicino la linea tagliava le curve e il controllo sbagliava vicino al bordo.
+
+### Alternative
+- Tenere il contorno semplificato.
+- Semplificare meno (per esempio 10 m, 711 punti): risparmia pochi KB.
+- Usare tutti i punti del file ISTAT (scelta): D38 lo riteneva molto pesante, ma sono solo 1058 punti, circa 20 KB.
+
+### Scelta
+`strumenti/confine_vda.py` crea dallo stesso file sia `confine-vda.ts` (app) sia `database/17_confine_dettagliato.sql`. Sulla mappa la linea ha un bordo bianco.
+
+### Motivazione
+Su 3000 punti a 5, 20 e 50 m dal contorno ISTAT, quello vecchio ne sbagliava 872, il nuovo 12 (per l'arrotondamento a circa 1 m).
+
+### Conseguenze
+- Finché il file 17 non è eseguito, app e database usano contorni diversi: un punto entro circa 100 m dal bordo può essere accettato dall'app e rifiutato dal database.
+- Il file 17 si ferma senza cambiare nulla se un punto o un avviso già salvato è fuori dal nuovo contorno.
+- Resta un limite della fonte: ISTAT pubblica una versione generalizzata. Non è un'indicazione legale.
+
+## D47 - Confine da OpenStreetMap (2026-12-17; richiesta da Max; Max riferisce "fatto" (Supabase e telefono), senza dettagli; da confermare con Mayo)
+
+### Problema
+Il contorno ISTAT di D46 è semplificato all'origine (un punto ogni 292 m): non segue precisamente il confine.
+
+### Alternative
+- Restare con ISTAT.
+- Limiti ufficiali della Regione (SCT Outil): la fonte più autorevole, ma servono registrazione e SPID.
+- OpenStreetMap (scelta): libero, un punto ogni 46 m, stessi dati della mappa di base.
+
+### Scelta
+`strumenti/scarica_confine_osm.py` scarica il contorno (relazione 45155, 7256 punti) in `dati-confine/confine_osm.geojson`; `strumenti/confine_vda.py` ne crea la versione per l'app e il file SQL 17, rifatto.
+
+### Motivazione
+Differenza tra i due contorni: metà del confine entro 29 m, il 90% entro 126 m, massimo 431 m. Controllo indipendente con i sentieri ufficiali della Regione: oltre 50 m fuori dal contorno ne restano 0,9 km con OpenStreetMap e 2,4 km con ISTAT. È un indizio, non una prova.
+
+### Conseguenze
+- Licenza ODbL: va citato OpenStreetMap (fatto in Informazioni) e il contorno derivato resta ODbL.
+- Il file dell'app passa da 20 a 137 KB.
+- Non è un'indicazione legale. Se si ottengono i dati della Regione si possono confrontare.
+- Il file 17 va eseguito ogni volta che si rigenera il contorno, altrimenti app e database danno risposte diverse vicino al bordo.

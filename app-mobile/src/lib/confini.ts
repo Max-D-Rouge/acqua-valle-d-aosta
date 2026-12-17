@@ -1,7 +1,7 @@
 import { CONFINE_VDA } from '@/data/confine-vda';
 
-// Confine della Valle d'Aosta (ISTAT, semplificato a circa 100 m: vedi src/data/confine-vda.ts).
-// Non è il confine esatto: entro circa 100 m dalla linea il risultato può differire da quello ufficiale.
+// Confine della Valle d'Aosta (contorno completo di OpenStreetMap: vedi src/data/confine-vda.ts).
+// Non è un'indicazione legale.
 // Il rettangolo serve solo per scartare subito i punti lontani (stessi numeri di database/09_confini_valle_d_aosta.sql).
 const LAT_MIN = 45.46;
 const LAT_MAX = 45.99;

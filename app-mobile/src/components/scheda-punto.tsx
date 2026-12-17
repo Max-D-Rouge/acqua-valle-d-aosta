@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 
+import { FilaFoto } from '@/components/fila-foto';
 import { FotoPunto } from '@/components/foto-punto';
 import { Icona } from '@/components/icona';
 import { Pulsante } from '@/components/pulsante';
@@ -9,6 +10,7 @@ import { SegnalaPunto } from '@/components/segnala-punto';
 import { SegnalaUtente } from '@/components/segnala-utente';
 import { Palette, Raggio } from '@/constants/theme';
 import type { Potabilita, PuntoAcqua, TipoPunto } from '@/data/punti';
+import { useFoto } from '@/hooks/use-foto';
 import type { Mezzo } from '@/lib/percorso';
 import { supabase } from '@/lib/supabase';
 
@@ -61,6 +63,9 @@ function dettagli(p: PuntoAcqua): Dettaglio[] {
 // Scheda del punto: compatta (nome, tipo, potabilità) con un pulsante per le maggiori informazioni.
 export function SchedaPunto({ punto, ricarica, bottom, onPercorso }: Props) {
   const [aperta, setAperta] = useState(false);
+  // Su schermi piccoli i dettagli si accorciano, così la scheda non esce in alto.
+  const { height } = useWindowDimensions();
+  const { foto, ricarica: ricaricaFoto } = useFoto(punto.id);
   const [autore, setAutore] = useState<string | null>(null);
 
   // Il nome utente di chi ha aggiunto il punto si legge solo quando si aprono le maggiori informazioni.
@@ -94,6 +99,8 @@ export function SchedaPunto({ punto, ricarica, bottom, onPercorso }: Props) {
         </View>
       ) : null}
 
+      <FilaFoto foto={foto} ricarica={ricaricaFoto} />
+
       <View style={styles.rigaPercorsi}>
         <Pulsante style={styles.meta} icona="piedi" testo="A piedi" onPress={() => onPercorso(punto, 'piedi')} />
         <Pulsante style={styles.meta} icona="auto" testo="In auto" tipo="secondario" onPress={() => onPercorso(punto, 'auto')} />
@@ -105,7 +112,7 @@ export function SchedaPunto({ punto, ricarica, bottom, onPercorso }: Props) {
       </Pressable>
 
       {aperta ? (
-        <ScrollView style={styles.dettagli} nestedScrollEnabled>
+        <ScrollView style={[styles.dettagli, { maxHeight: Math.min(280, height * 0.32) }]} nestedScrollEnabled>
           {righe.length > 0 ? (
             <View style={styles.righe}>
               {righe.map((r) => (
@@ -119,7 +126,7 @@ export function SchedaPunto({ punto, ricarica, bottom, onPercorso }: Props) {
             <Text style={styles.vuoto}>Nessun dettaglio inserito per questo punto.</Text>
           )}
           {punto.descrizione ? <Text style={styles.descrizione}>{punto.descrizione}</Text> : null}
-          <FotoPunto puntoId={punto.id} lat={punto.lat} lon={punto.lon} />
+          <FotoPunto puntoId={punto.id} lat={punto.lat} lon={punto.lon} quante={foto.length} ricarica={ricaricaFoto} />
           {autore ? <Text style={styles.autore}>Aggiunto da {autore}</Text> : null}
           {autore && punto.autore ? <SegnalaUtente utenteId={punto.autore} puntoId={punto.id} /> : null}
           {senzaAutore ? <Text style={styles.avvisoAutore}>L'utente che ha aggiunto questo punto ha eliminato l'account: le informazioni potrebbero non essere aggiornate. Aiutaci a controllarle con le segnalazioni qui sotto.</Text> : null}
@@ -141,7 +148,7 @@ const styles = StyleSheet.create({
   meta: { flex: 1 },
   espandi: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, minHeight: 40 },
   testoEspandi: { fontSize: 15, fontWeight: '600', color: Palette.secondario },
-  dettagli: { maxHeight: 340, marginTop: 4 },
+  dettagli: { marginTop: 4 },
   righe: { gap: 8 },
   dettaglio: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   testoDettaglio: { flex: 1, fontSize: 15, color: Palette.testo },

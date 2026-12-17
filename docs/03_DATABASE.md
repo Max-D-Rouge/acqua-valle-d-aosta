@@ -35,8 +35,8 @@ Per conservare in modo condiviso e sicuro i punti d'acqua, i voti, le foto e gli
 - `dentro_valle_daosta(lat, lon)` (15): controllo col confine vero (PostGIS).
 - `invia_avviso_email(...)` (14, e il trigger di 08): chiama il servizio email; un errore qui **non** deve mai impedire di salvare.
 
-## Il confine (file 09 e 15)
-Prima (09): un rettangolo di latitudine e longitudine. Poi (15, D38): la funzione `dentro_valle_daosta` con il contorno ISTAT semplificato a circa 100 m (279 punti). I vincoli `punti_dentro_valle_daosta` e `avvisi_dentro_valle` ora usano la funzione. Il contorno è duplicato (TypeScript e SQL): se cambia va aggiornato in entrambi. Il database ha l'ultima parola: il controllo vale anche se qualcuno scrive senza passare dall'app.
+## Il confine (file 09, 15 e 17)
+Prima (09): un rettangolo di latitudine e longitudine. Poi (15, D38): la funzione `dentro_valle_daosta` con il contorno ISTAT semplificato a circa 100 m (279 punti). I vincoli `punti_dentro_valle_daosta` e `avvisi_dentro_valle` ora usano la funzione. Infine (17, D47, eseguito da Max il 2026-12-17): stessa funzione con il contorno di OpenStreetMap (7256 punti). Il contorno è duplicato (TypeScript e SQL): `strumenti/confine_vda.py` crea entrambi i file dallo stesso originale. Il database ha l'ultima parola: il controllo vale anche se qualcuno scrive senza passare dall'app.
 
 ## Sicurezza dei dati
 - Lettura pubblica di punti, voti, profili (nomi utente), avvisi in corso e foto.

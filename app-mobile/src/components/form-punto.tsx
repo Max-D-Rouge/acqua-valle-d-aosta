@@ -2,10 +2,11 @@ import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
 import { ActivityIndicator, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
+import { Icona } from '@/components/icona';
 import { Pulsante } from '@/components/pulsante';
 import { Palette, Raggio, Spacing } from '@/constants/theme';
 import type { Potabilita, TipoPunto } from '@/data/punti';
-import { caricaFile, collegaFoto, controllaArea, RAGGIO_AREA_M, scartaFile, scattaFoto, type FotoScelta } from '@/lib/foto';
+import { caricaFile, collegaFoto, controllaArea, MAX_FOTO_PER_PUNTO, RAGGIO_AREA_M, scartaFile, scattaFoto, type FileCaricati, type FotoScelta } from '@/lib/foto';
 import { cercaLuogo } from '@/lib/luogo';
 import { supabase } from '@/lib/supabase';
 
@@ -93,8 +94,8 @@ export function FormPunto({ visibile, posizione, onChiudi, onSalvato }: Props) {
   const [descrizione, setDescrizione] = useState('');
   const [messaggio, setMessaggio] = useState<string | null>(null);
   const [occupato, setOccupato] = useState(false);
-  // La foto è obbligatoria: si scatta con la fotocamera, solo se si è nell'area del punto.
-  const [foto, setFoto] = useState<FotoScelta | null>(null);
+  // Almeno una foto è obbligatoria (fino a 5): si scatta con la fotocamera, solo se si è nell'area del punto.
+  const [foto, setFoto] = useState<FotoScelta[]>([]);
   const [controlloFoto, setControlloFoto] = useState(false);
 
   // Quando si apre il modulo, comune e frazione si compilano da soli dalle coordinate (si possono sempre correggere).
@@ -118,7 +119,7 @@ export function FormPunto({ visibile, posizione, onChiudi, onSalvato }: Props) {
 
   function chiudi() {
     setMessaggio(null);
-    setFoto(null);
+    setFoto([]);
     onChiudi();
   }
 
@@ -135,7 +136,7 @@ export function FormPunto({ visibile, posizione, onChiudi, onSalvato }: Props) {
     const scelta = await scattaFoto();
     if (!scelta) return;
     if ('errore' in scelta) setMessaggio(scelta.errore);
-    else setFoto(scelta);
+    else setFoto((prima) => [...prima, scelta]);
   }
 
   async function salva() {
@@ -144,18 +145,23 @@ export function FormPunto({ visibile, posizione, onChiudi, onSalvato }: Props) {
       setMessaggio('Manca la posizione: chiudi e tocca la mappa.');
       return;
     }
-    if (!foto) {
-      setMessaggio('La foto è obbligatoria: scatta una foto del punto d\'acqua.');
+    if (foto.length === 0) {
+      setMessaggio('Almeno una foto è obbligatoria: scatta una foto del punto d\'acqua.');
       return;
     }
     setOccupato(true);
 
-    // 1) Si carica la foto (il punto non ha ancora un identificativo, quindi la colleghiamo dopo).
-    const file = await caricaFile(foto);
-    if ('errore' in file) {
-      setOccupato(false);
-      setMessaggio(file.errore);
-      return;
+    // 1) Si caricano le foto (il punto non ha ancora un identificativo, quindi le colleghiamo dopo).
+    const caricati: FileCaricati[] = [];
+    for (const f of foto) {
+      const file = await caricaFile(f);
+      if ('errore' in file) {
+        for (const c of caricati) await scartaFile(c);
+        setOccupato(false);
+        setMessaggio(file.errore);
+        return;
+      }
+      caricati.push(file);
     }
 
     // 2) Si salva il punto. "autore" non si manda: lo compila il database con l'utente collegato.
@@ -178,23 +184,27 @@ export function FormPunto({ visibile, posizione, onChiudi, onSalvato }: Props) {
     }).select('id').single();
 
     if (error || !nuovo) {
-      // Punto non salvato: togliamo anche la foto appena caricata.
-      await scartaFile(file);
+      // Punto non salvato: togliamo anche le foto appena caricate.
+      for (const c of caricati) await scartaFile(c);
       setOccupato(false);
       setMessaggio(`Non è stato salvato: ${error?.message ?? 'errore sconosciuto'}`);
       return;
     }
 
-    // 3) Si collega la foto al punto.
-    const erroreFoto = await collegaFoto(nuovo.id, file);
-    setOccupato(false);
-    // Caso raro: il punto c'è ma senza foto. Lo diciamo dopo la chiusura: la foto si aggiunge dalla scheda del punto.
-    let avviso: string | undefined;
-    if (erroreFoto) {
-      await scartaFile(file);
-      avviso = `Il punto è stato salvato, ma la foto no (${erroreFoto}) Aggiungila dalla scheda del punto.`;
+    // 3) Si collegano le foto al punto, dall'ultima alla prima: così la prima scattata è la più recente e apre la fila.
+    let nonSalvate = 0;
+    let erroreFoto = '';
+    for (const c of [...caricati].reverse()) {
+      const errore = await collegaFoto(nuovo.id, c);
+      if (!errore) continue;
+      await scartaFile(c);
+      nonSalvate++;
+      erroreFoto = errore;
     }
-    setFoto(null);
+    setOccupato(false);
+    // Caso raro: il punto c'è ma manca qualche foto. Lo diciamo dopo la chiusura: si aggiunge dalla scheda del punto.
+    const avviso = nonSalvate > 0 ? `Il punto è stato salvato, ma ${nonSalvate} foto su ${caricati.length} no. ${erroreFoto} Puoi aggiungerle dalla scheda del punto.` : undefined;
+    setFoto([]);
     setNome('');
     setComune('');
     setFrazione('');
@@ -244,12 +254,25 @@ export function FormPunto({ visibile, posizione, onChiudi, onSalvato }: Props) {
             <TextInput style={styles.campo} placeholder="Es. aperta da giugno a settembre" placeholderTextColor={Palette.testoSfumato} maxLength={200} value={notaStagione} onChangeText={setNotaStagione} />
           ) : null}
 
-          <Text style={styles.etichetta}>Foto del punto *</Text>
-          {foto ? <Image source={{ uri: foto.uri }} style={styles.anteprima} contentFit="cover" /> : null}
-          <Pulsante icona="fotocamera" testo={foto ? 'Scatta di nuovo' : 'Scatta la foto'} tipo="secondario" onPress={scatta} disabled={controlloFoto || occupato} />
+          <Text style={styles.etichetta}>Foto del punto * (da 1 a {MAX_FOTO_PER_PUNTO})</Text>
+          {foto.length > 0 ? (
+            <View style={styles.riga}>
+              {foto.map((f, i) => (
+                <View key={f.uri}>
+                  <Image source={{ uri: f.uri }} style={styles.anteprima} contentFit="cover" />
+                  <Pressable style={styles.togli} onPress={() => setFoto(foto.filter((x) => x !== f))} disabled={occupato} hitSlop={8} accessibilityRole="button" accessibilityLabel={`Togli la foto ${i + 1}`}>
+                    <Icona nome="chiudi" dimensione={16} colore={Palette.superficie} />
+                  </Pressable>
+                </View>
+              ))}
+            </View>
+          ) : null}
+          {foto.length < MAX_FOTO_PER_PUNTO ? (
+            <Pulsante icona="fotocamera" testo={foto.length === 0 ? 'Scatta la foto' : "Scatta un'altra foto"} tipo="secondario" onPress={scatta} disabled={controlloFoto || occupato} />
+          ) : null}
           {controlloFoto ? <ActivityIndicator /> : null}
           <Text style={styles.nota}>
-            La foto è obbligatoria e va scattata sul posto (entro {RAGGIO_AREA_M} m dal punto scelto): la posizione serve solo a verificarlo e non viene salvata.
+            Almeno una foto è obbligatoria. Vanno scattate sul posto (entro {RAGGIO_AREA_M} m dal punto scelto): la posizione serve solo a verificarlo e non viene salvata.
           </Text>
 
           <Text style={styles.etichetta}>Descrizione (facoltativa)</Text>
@@ -288,5 +311,6 @@ const styles = StyleSheet.create({
   testoSceltaAttiva: { color: Palette.superficie },
   messaggio: { backgroundColor: Palette.avvisoSfondo, borderRadius: Raggio.piccolo, padding: Spacing.two, color: Palette.avvisoTesto, marginTop: Spacing.two },
   salva: { marginTop: Spacing.three },
-  anteprima: { width: '100%', height: 200, borderRadius: Raggio.medio, backgroundColor: Palette.fotoVuota },
+  togli: { position: 'absolute', top: 4, right: 4, width: 28, height: 28, borderRadius: Raggio.piccolo, backgroundColor: 'rgba(0,0,0,0.6)', alignItems: 'center', justifyContent: 'center' },
+  anteprima: { width: 100, height: 100, borderRadius: Raggio.medio, backgroundColor: Palette.fotoVuota },
 });

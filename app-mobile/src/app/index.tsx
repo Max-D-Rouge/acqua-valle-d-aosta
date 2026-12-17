@@ -244,9 +244,9 @@ export default function MappaScreen() {
       {!navigazione && (
       <MenuVentaglio
         azioni={[
-          { chiave: 'posizione', etichetta: 'Dove sono', icona: 'posizione', onPress: trovaPosizione },
-          { chiave: 'aggiungi', etichetta: 'Aggiungi', icona: 'aggiungi', onPress: apriForm },
-          { chiave: 'avviso', etichetta: 'Avviso', icona: 'attenzione', onPress: apriAvviso },
+          { chiave: 'posizione', etichetta: 'Dove sono', icona: 'posizione', colore: Palette.posizione, coloreIcona: Palette.superficie, onPress: trovaPosizione },
+          { chiave: 'aggiungi', etichetta: 'Aggiungi', icona: 'aggiungi', colore: Palette.accento, coloreIcona: Palette.secondario, onPress: apriForm },
+          { chiave: 'avviso', etichetta: 'Avviso', icona: 'attenzione', colore: Palette.avvisoVivo, coloreIcona: Palette.secondario, onPress: apriAvviso },
         ]}
       />
       )}
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     gap: Spacing.two,
   },
   testoBanner: { color: Palette.superficie, fontSize: 15, fontWeight: '600', flex: 1 },
-  annulla: { color: Palette.superficie, fontSize: 15, textDecorationLine: 'underline' },
+  annulla: { color: Palette.cielo, fontSize: 15, textDecorationLine: 'underline' },
   messaggio: {
     position: 'absolute',
     top: 60,

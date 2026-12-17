@@ -27,7 +27,7 @@ Un test è una prova che una funzione faccia ciò che deve. Ne usiamo tre tipi: 
 - **Email di avviso** (PS-002): non affidabili; script da pubblicare di nuovo con "nuova versione" e log da leggere.
 - **Messaggi di blocco nell'app** (utente bloccato) e gli avvisi sul telefono: provato solo il database.
 - **Aggiunta di un punto fuori confine dall'app**: non provata (solo database).
-- **Precisione del confine vicino al bordo** (circa 100 m per la semplificazione): non misurata.
+- **Confine dettagliato (D47)**: Max riferisce "fatto" per Supabase e telefono (2026-12-17), senza dettagli; aggiunta di un punto vicino al bordo non provata. Al computer (Claude, 2026-12-17), 3000 punti a 5, 20 e 50 m dal contorno OpenStreetMap: 17 errori per l'arrotondamento delle coordinate. Misura quanto app e database seguono OpenStreetMap, non quanto OpenStreetMap segue il confine legale.
 - **EXIF delle foto** rimosso: non verificato su un file caricato.
 - **Limiti di ORS** e comportamento con molte richieste: non provati.
 - **Prove SQL per le tabelle 01-13**: non scritte (usate dall'app ma senza test sistematico).
@@ -40,6 +40,6 @@ Un test è una prova che una funzione faccia ciò che deve. Ne usiamo tre tipi: 
 4. Perché non abbiamo test automatici e cosa aggiungeremmo (es. test su `dentroValleDAosta`, `distanzaM`).
 
 ## Domande possibili
-- *Come sapete che il confine funziona?* 14 località provate, risultati confrontati con un altro metodo; non abbiamo misurato il bordo.
+- *Come sapete che il confine funziona?* 14 località provate, risultati confrontati con un altro metodo; poi 3000 punti vicini al bordo, al computer (D47).
 - *Perché 2 errori di tipi?* Sono noti, legati ai tipi della WebView e di un file web del modello iniziale; l'app funziona.
 - *Quali test avete fatto su Android?* Nessuno.

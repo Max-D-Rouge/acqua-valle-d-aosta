@@ -1,9 +1,9 @@
 # 10 - Gestione delle immagini
 
-> Documento di studio. Stato al 2026-11-16. Decisione: D22. Privacy: `08_GPS.md` e informazioni nell'app.
+> Documento di studio. Stato al 2026-12-16. Decisione: D22. Privacy: `08_GPS.md` e informazioni nell'app.
 
 ## Cos'è
-Ogni punto può avere fino a 5 foto. I file stanno in **Supabase Storage** (un "archivio di file"), nel contenitore (**bucket**) `foto-punti`; la tabella `foto_punti` collega ogni file al suo punto.
+Ogni punto può avere fino a 5 foto normali, più le foto aggiornate (15 in tutto). I file stanno in **Supabase Storage** (un "archivio di file"), nel contenitore (**bucket**) `foto-punti`; la tabella `foto_punti` collega ogni file al suo punto.
 
 ## Perché serve
 Una foto aiuta a riconoscere il punto. Va però tenuta piccola (spazio gratuito limitato) e senza dati inutili.
@@ -15,8 +15,14 @@ Una foto aiuta a riconoscere il punto. Va però tenuta piccola (spazio gratuito 
 4. Inserisce una riga in `foto_punti`.
 5. Chiunque può vedere le foto (bucket pubblico in lettura). Si possono eliminare solo le proprie. Si può **segnalare** una foto (3 motivi: non è il punto, persone riconoscibili, inappropriata): le segnalazioni le leggono solo gli admin.
 
+## Foto aggiornate
+Se il punto è cambiato (rifatto, danneggiato, tolto) chi è sul posto manda una foto e sceglie cosa è cambiato. La colonna `cambiamento` di `foto_punti` contiene la risposta; è vuota (`null`) nelle foto normali.
+- Si può mandare anche con 5 foto già presenti: una al giorno per utente sullo stesso punto, massimo 15 foto in tutto.
+- Le vecchie foto **non si cancellano**: l'app mostra le 5 più recenti e le altre si aprono con un tocco. Così nessuno può far sparire le foto degli altri.
+- La data la mette il database (`creato_il = now()` nella regola): l'app ordina per data e nessuno deve poterla falsare.
+
 ## Limiti e regole nel database
-Solo JPEG, 2 MB per file; max 5 foto per punto e 10 foto al giorno per utente; un utente scrive solo nella propria cartella; un utente bloccato non può caricare.
+Solo JPEG, 2 MB per file; max 5 foto normali per punto (15 contando quelle aggiornate) e 10 foto al giorno per utente; un utente scrive solo nella propria cartella; un utente bloccato non può caricare.
 
 ## Cose non verificate (onestà)
 - I metadati **EXIF** (posizione, data) dovrebbero sparire con la ricodifica, ma **non è stato verificato** aprendo un file caricato.

@@ -15,7 +15,7 @@ type Props = {
 
 // Pulsante unico per tutta l'app.
 export function Pulsante({ testo, icona, tipo = 'principale', onPress, disabled = false, style }: Props) {
-  const colore = tipo === 'secondario' ? Palette.secondario : Palette.superficie;
+  const colore = tipo === 'pericolo' ? Palette.superficie : Palette.secondario;
   return (
     <Pressable
       accessibilityRole="button"
@@ -36,5 +36,5 @@ const styles = StyleSheet.create({
   pericolo: { backgroundColor: Palette.pericolo, borderColor: Palette.pericolo },
   premuto: { opacity: 0.7 },
   spento: { opacity: 0.45 },
-  testo: { fontSize: 16, fontWeight: '600', flexShrink: 1 },
+  testo: { fontSize: 16, fontWeight: '700', flexShrink: 1 },
 });

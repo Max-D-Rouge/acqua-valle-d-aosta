@@ -16,7 +16,17 @@ export const RAGGIO_AREA_M = 50;
 // Se il telefono dichiara una precisione peggiore di così, la posizione non è abbastanza affidabile.
 const PRECISIONE_MAX_M = 50;
 
-export type Foto = { id: string; percorso: string; autore: string | null };
+// Cosa può dire una foto aggiornata (stessi valori di database/16_foto_aggiornate.sql).
+export type Cambiamento = 'rifatta' | 'danneggiata' | 'non_c_e_piu' | 'altro';
+export const CAMBIAMENTI: { valore: Cambiamento; etichetta: string }[] = [
+  { valore: 'rifatta', etichetta: 'Rifatta' },
+  { valore: 'danneggiata', etichetta: 'Danneggiata' },
+  { valore: 'non_c_e_piu', etichetta: "Non c'è più" },
+  { valore: 'altro', etichetta: 'Altro cambiamento' },
+];
+
+// "cambiamento" manca o è null nelle foto normali.
+export type Foto = { id: string; percorso: string; autore: string | null; creato_il: string; cambiamento?: Cambiamento | null };
 export type FotoScelta = { uri: string; width: number; height: number };
 
 // Indirizzo pubblico del file (o della sua miniatura).
@@ -107,17 +117,23 @@ export async function scartaFile(f: FileCaricati): Promise<void> {
 }
 
 // Fase 2: collega i file già caricati a un punto. Restituisce null se ok, altrimenti un messaggio.
-export async function collegaFoto(puntoId: string, f: FileCaricati): Promise<string | null> {
-  const { error } = await supabase.from('foto_punti').insert({ punto_id: puntoId, percorso: f.percorso });
-  if (error) return error.code === '42501' ? 'Limite raggiunto: massimo 5 foto per punto e 10 al giorno.' : 'Non sono riuscito a salvare la foto. Riprova.';
+export async function collegaFoto(puntoId: string, f: FileCaricati, cambiamento: Cambiamento | null = null): Promise<string | null> {
+  const { error } = await supabase.from('foto_punti').insert({ punto_id: puntoId, percorso: f.percorso, ...(cambiamento ? { cambiamento } : {}) });
+  if (error) {
+    console.log('[foto] non collegata:', error.code, error.message);
+    if (error.code !== '42501') return 'Non sono riuscito a salvare la foto. Riprova.';
+    return cambiamento
+      ? 'Limite raggiunto: una foto aggiornata al giorno per punto e 10 foto al giorno in tutto.'
+      : `Limite raggiunto: massimo ${MAX_FOTO_PER_PUNTO} foto per punto e 10 al giorno.`;
+  }
   return null;
 }
 
 // Carica la foto per un punto che esiste già (dalla scheda del punto). Restituisce null se ok, altrimenti un messaggio.
-export async function caricaFoto(puntoId: string, foto: FotoScelta): Promise<string | null> {
+export async function caricaFoto(puntoId: string, foto: FotoScelta, cambiamento: Cambiamento | null = null): Promise<string | null> {
   const file = await caricaFile(foto);
   if ('errore' in file) return file.errore;
-  const errore = await collegaFoto(puntoId, file);
+  const errore = await collegaFoto(puntoId, file, cambiamento);
   if (errore) await scartaFile(file);
   return errore;
 }

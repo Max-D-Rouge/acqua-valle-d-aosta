@@ -8,6 +8,8 @@ export type Azione = {
   chiave: string;
   etichetta: string;
   icona: NomeIcona;
+  colore: string; // sfondo della goccia
+  coloreIcona: string;
   onPress: () => void;
 };
 
@@ -70,9 +72,9 @@ export function MenuVentaglio({ azioni }: { azioni: Azione[] }) {
                 }}
                 accessibilityRole="button"
                 accessibilityLabel={a.etichetta}
-                style={styles.gocciaAzione}>
+                style={[styles.gocciaAzione, { backgroundColor: a.colore }]}>
                 <View style={styles.dritto}>
-                  <Icona nome={a.icona} dimensione={22} />
+                  <Icona nome={a.icona} dimensione={22} colore={a.coloreIcona} />
                 </View>
               </Pressable>
               <Text style={styles.etichetta}>{a.etichetta}</Text>
@@ -82,7 +84,7 @@ export function MenuVentaglio({ azioni }: { azioni: Azione[] }) {
 
         <Pressable onPress={() => imposta(!aperto)} accessibilityRole="button" accessibilityLabel={aperto ? 'Chiudi il menu' : 'Apri il menu'} style={styles.goccia}>
           <View style={styles.dritto}>
-            <Icona nome={aperto ? 'chiudi' : 'altro'} dimensione={24} colore={Palette.superficie} />
+            <Icona nome={aperto ? 'chiudi' : 'altro'} dimensione={24} />
           </View>
         </Pressable>
       </View>
@@ -105,7 +107,7 @@ const styles = StyleSheet.create({
   goccia: {
     width: DIM_PRINCIPALE,
     height: DIM_PRINCIPALE,
-    backgroundColor: Palette.secondario,
+    backgroundColor: Palette.accento,
     borderTopLeftRadius: 6,
     borderTopRightRadius: DIM_PRINCIPALE / 2,
     borderBottomLeftRadius: DIM_PRINCIPALE / 2,
@@ -114,7 +116,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: Palette.superficie,
+    borderColor: Palette.secondario,
     shadowColor: '#000',
     shadowOpacity: 0.35,
     shadowRadius: 8,
@@ -127,7 +129,6 @@ const styles = StyleSheet.create({
   gocciaAzione: {
     width: DIM_AZIONE,
     height: DIM_AZIONE,
-    backgroundColor: Palette.superficie,
     borderTopLeftRadius: 5,
     borderTopRightRadius: DIM_AZIONE / 2,
     borderBottomLeftRadius: DIM_AZIONE / 2,
@@ -136,7 +137,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 2,
-    borderColor: Palette.secondario,
+    borderColor: Palette.superficie,
   },
   etichetta: {
     color: Palette.superficie,

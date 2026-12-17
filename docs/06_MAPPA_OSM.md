@@ -18,7 +18,7 @@ La mappa è una **pagina web** caricata in una **WebView** dentro l'app (`compon
 - **3D**: rilievo con tessere Terrarium; si attiva dal pulsante.
 - **Punti**: icone per tipo e stato (15 icone, `data/icone-punti.ts`); i punti vicini si raggruppano in un cerchio più grande quanto più sono densi (clustering di MapLibre).
 - **Avvisi**: segnaposto temporanei sulla mappa.
-- **Confine**: linea tratteggiata (contorno ISTAT, D38), preparata da Mayo.
+- **Confine**: linea tratteggiata con bordo bianco preparata da Mayo con i dati ISTAT (D38); ora usa il contorno di OpenStreetMap (D47).
 - **Comune/frazione**: letti con **Nominatim** quando si sceglie dove mettere un punto (max 1 richiesta al secondo, cache, nome dell'app nello User-Agent).
 - **Percorsi**: OpenRouteService (dati OSM). Si manda solo partenza e arrivo.
 
@@ -38,7 +38,7 @@ I sentieri non vengono da OpenStreetMap ma dalla Regione Valle d'Aosta (licenza 
 ## Limiti conosciuti
 - OpenFreeMap non garantisce continuità ("as is"); chi integra il servizio deve avere almeno 18 anni (D08): **da chiarire**.
 - Tessere satellitari e DEM sono servizi esterni con le proprie condizioni.
-- Il confine mostrato non è un'indicazione legale e può differire fino a circa 100 m.
+- Il confine mostrato non è un'indicazione legale: lo disegnano i volontari di OpenStreetMap (D47).
 - Prima di una pubblicazione vera vanno riverificati limiti e licenze di tutti i servizi.
 
 ## Cosa dobbiamo sapere spiegare

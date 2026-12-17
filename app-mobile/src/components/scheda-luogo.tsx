@@ -93,6 +93,6 @@ const styles = StyleSheet.create({
   meta: { flex: 1 },
   dato: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   testoDato: { flex: 1, fontSize: 15, color: Palette.secondario },
-  link: { color: Palette.accento, textDecorationLine: 'underline' },
+  link: { color: Palette.posizione, textDecorationLine: 'underline' },
   nota: { fontSize: 13, color: Palette.testoTenue },
 });

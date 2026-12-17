@@ -12,6 +12,14 @@ La prima versione (0.1.0) verrà registrata quando il progetto dell'app sarà cr
 
 - Colori dell'app raccolti in `Palette` (`constants/theme.ts`), senza cambiare l'aspetto (D39). Provato sul telefono da Max.
 
+- Aspetto: rimessi gli azzurri nel link "Annulla" sulla mappa e nella scheda di navigazione (D43). Visto sul telefono da Max.
+
+- Aspetto: turchese vivo sui comandi principali, colori diversi per le azioni del menu, bordo turchese ai cerchi dei gruppi (D45). Visto sul telefono da Max.
+
+- Informazioni: sezioni in menu a tendina; l'avviso sull'acqua resta sempre visibile. Visto sul telefono da Max.
+
+- Confine della Valle d'Aosta preso da OpenStreetMap (7256 punti invece di 279) e linea leggibile sul satellite (D46, D47). Richiede `database/17_confine_dettagliato.sql`, eseguito su Supabase da Max. Visto sul telefono da Max.
+
 - Documentazione: aggiunti i documenti di studio 02, 03, 04, 05, 06, 09, 10, 12 e 14 (bozza) in `docs/`.
 
 - Dati: sentieri ufficiali della Regione in `dati-sentieri/sentieri.geojson`, creati con `strumenti/sentieri_geojson.py`.
@@ -29,6 +37,10 @@ La prima versione (0.1.0) verrà registrata quando il progetto dell'app sarà cr
 - Mappa: tenendo premuto su un punto qualsiasi si può chiedere il percorso fin lì. Provato sul telefono da Max.
 
 - Aspetto: icone di sistema al posto delle emoji, pulsanti e schede uguali in tutta l'app, scheda "Home" rinominata "Mappa" (D43). Non ancora provato sul telefono.
+
+- Foto: si vedono subito nella scheda del punto, con la data; fino a 5 foto quando si aggiunge un punto (D44). Non ancora provato sul telefono.
+
+- Foto aggiornate: "È cambiata? Manda una foto aggiornata", anche quando ci sono già 5 foto (D44). Richiede `database/16_foto_aggiornate.sql`, eseguito su Supabase da Max. Visto sul telefono da Max.
 
 - Registrazione: casella "Dichiaro di avere almeno 14 anni" (non verificata né salvata) e sezione "Età" nelle Informazioni (D40). Non ancora provato sul telefono.
 

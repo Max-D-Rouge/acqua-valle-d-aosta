@@ -73,6 +73,6 @@ const styles = StyleSheet.create({
   avviso: { fontSize: 14, color: Palette.avvisoTesto },
   alternativa: { borderTopWidth: 1, borderBottomWidth: 1, borderColor: Palette.bordo, paddingVertical: 10, marginVertical: 4 },
   premuto: { opacity: 0.6 },
-  titoloAlternativa: { fontSize: 15, fontWeight: '600', color: Palette.accento },
+  titoloAlternativa: { fontSize: 15, fontWeight: '600', color: Palette.posizione },
   nota: { fontSize: 13, color: Palette.testoTenue },
 });

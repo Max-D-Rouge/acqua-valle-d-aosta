@@ -75,7 +75,7 @@ function creaHtml(punti: PuntoAcqua[], avvisi: Avviso[]) {
   .avv { width: 26px; height: 26px; border-radius: 6px; background: #f59e0b; border: 3px solid #fff; box-shadow: 0 1px 4px rgba(0,0,0,.5); color: #fff; font: bold 16px/20px sans-serif; text-align: center; }
   /* Segnaposto dei punti d'acqua (immagini PNG): 37x46 px, la punta in basso è la posizione esatta. */
   .icona { width: 37px; height: 46px; background-size: contain; background-repeat: no-repeat; cursor: pointer; }
-  .grappolo { border-radius: 50%; background: #18395a; border: 3px solid #fff; box-shadow: 0 1px 5px rgba(0,0,0,.5); color: #fff; font-weight: 700; font-family: sans-serif; display: flex; align-items: center; justify-content: center; box-sizing: border-box; cursor: pointer; }
+  .grappolo { border-radius: 50%; background: #18395a; border: 4px solid #22d3ee; box-shadow: 0 0 0 2px #fff, 0 1px 6px 2px rgba(0,0,0,.45); color: #fff; font-weight: 700; font-family: sans-serif; display: flex; align-items: center; justify-content: center; box-sizing: border-box; cursor: pointer; }
   /* Legenda dei sentieri: si vede solo quando il livello è acceso. */
   #legenda { display: none; position: absolute; top: 60px; left: 10px; background: #fff; border-radius: 8px; padding: 6px 9px; font: 12px/18px sans-serif; color: #18395a; box-shadow: 0 1px 4px rgba(0,0,0,.3); }
   #legenda i { display: inline-block; width: 18px; height: 4px; border-radius: 2px; margin-right: 6px; vertical-align: middle; }
@@ -159,10 +159,15 @@ function creaHtml(punti: PuntoAcqua[], avvisi: Avviso[]) {
     segnapunti = nuovi;
   }
   map.on('load', function () {
-    // Confine della Valle d'Aosta (semplificato, circa 100 m): linea blu tratteggiata.
+    // Confine della Valle d'Aosta (contorno OpenStreetMap): linea blu tratteggiata su un bordo bianco, che la rende leggibile anche sul satellite.
     map.addSource('confine', {
       type: 'geojson',
       data: { type: 'Feature', geometry: { type: 'LineString', coordinates: CONFINE } }
+    });
+    map.addLayer({
+      id: 'confine-bordo', type: 'line', source: 'confine',
+      layout: { 'line-join': 'round' },
+      paint: { 'line-color': '#ffffff', 'line-width': 5, 'line-opacity': 0.75 }
     });
     map.addLayer({
       id: 'confine-linea', type: 'line', source: 'confine',

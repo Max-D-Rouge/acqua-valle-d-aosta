@@ -1068,3 +1068,43 @@ Nessuno (da fare a cura di Max).
 - Creati: `icona.tsx`, `pulsante.tsx`, `scheda.tsx`. Modificati: tutte le schede, i moduli, il menu a ventaglio, i pulsanti della mappa, `profilo.tsx`, `index.tsx`, `app-tabs.tsx`, `theme.ts`.
 - Test (eseguiti da Claude): schede e moduli disegnati in un browser con dati finti; type-check senza errori nuovi. NON provato sul telefono, dove le icone di iPhone sono diverse da quelle viste nel browser. Nessun commit.
 - 12:27 - Max approva il nuovo aspetto ("molto più bella così"). Commit su `dev-studente-A`.
+
+## 2026-12-16 (12:45) - Studente A (Max) - Più foto e foto aggiornate (D44)
+- Richiesta di Max: più foto per fontana (fino a 5) e la possibilità di mandare una foto aggiornata se la fontana è cambiata.
+- Creati: `components/fila-foto.tsx`, `database/16_foto_aggiornate.sql`, `database/prove/16_prova_foto.sql`. Modificati: `foto-punto.tsx`, `scheda-punto.tsx`, `form-punto.tsx`, `lib/foto.ts`, `hooks/use-foto.ts`.
+- Test (eseguiti da Claude): script SQL e prova su un PostgreSQL locale con le parti di Supabase simulate, 8 controlli su 8; schermate viste in un browser con foto finte; type-check senza errori nuovi.
+- NON fatto: esecuzione su Supabase, prova sul telefono, commit.
+- 13:05 - Max ha eseguito lo script su Supabase e riferisce: "funziona sul database". Resta da provare l'app sul telefono.
+
+## 2026-12-17 - Studente A (Max) - Rimessi gli azzurri (D43)
+- Richiesta di Max: rimettere i colori della palette di prima.
+- Causa: con D43 gli azzurri scritti a mano (`#7dd3fc`, `#e0f7ff`, `#9ec5ff`) erano diventati bianco o grigio chiaro.
+- Modificati: `theme.ts` (nuovi `cielo` e `ghiaccio`, `suScuro` riportato a `#9ec5ff`), `menu-ventaglio.tsx`, `index.tsx`.
+- Test: solo type-check (Claude). NON provato sul telefono. Nessun commit.
+
+## 2026-12-17 (15:50) - Studente A (Max) - Comandi più visibili (D45)
+- Richiesta di Max: colori che spiccano di più sui comandi più usati e bordo colorato ai cerchi con il numero di fontane.
+- Modificati: `theme.ts`, `pulsante.tsx`, `menu-ventaglio.tsx`, `mappa.tsx`, `index.tsx`, `scheda-luogo.tsx`, `scheda-percorso.tsx`. Tolto `ghiaccio`, rimesso poco prima e non più usato.
+- Test: type-check e calcolo del contrasto (Claude). NON provato sul telefono. Nessun commit.
+- Dopo lo schizzo dei colori di D45, Max: "molto meglio". Prova sul telefono non confermata.
+
+## 2026-12-17 (15:55) - Studente A (Max) - Informazioni con menu a tendina
+- Richiesta di Max: trovare più facilmente le informazioni.
+- Creato: `components/tendina.tsx`. Modificato: `app/informazioni.tsx` (8 sezioni, testi invariati).
+- Scelta: l'avviso "non garantisce che l'acqua sia sicura" resta fuori dalle tendine, perché riguarda la sicurezza.
+- Test: type-check e confronto automatico dei testi prima/dopo (Claude). NON provato sul telefono. Nessun commit.
+
+## 2026-12-17 (16:10) - Studente A (Max) - Confine dettagliato (D46)
+- Richiesta di Max: rifinire nel dettaglio il confine della valle.
+- Creati: `strumenti/confine_vda.py`, `database/17_confine_dettagliato.sql`. Modificati: `confine-vda.ts` (279 -> 1058 punti), `confini.ts`, `mappa.tsx` (bordo bianco), `informazioni.tsx`.
+- Test (eseguiti da Claude): file 15 e 17 su un PostgreSQL locale con PostGIS; 3000 punti vicini al bordo; punto fuori rifiutato; annullamento se un punto salvato è fuori; type-check.
+- NON fatto: esecuzione su Supabase, prova sul telefono, commit.
+- Max chiede un confine ancora più preciso. Il file ISTAT usato in D46 è già semplificato all'origine: serve un'altra fonte.
+- Fonti valutate: Regione (SCT Outil, limiti amministrativi ufficiali; servono registrazione e SPID) e OpenStreetMap (libero, ODbL, stessi dati della mappa di base).
+- Creato `strumenti/scarica_confine_osm.py`, provato da Claude solo con dati finti. Da eseguire dal Terminale di Max; poi si confronta il contorno e si decide. Il file SQL 17 va aspettato: sarà rifatto con il nuovo contorno.
+- 16:01 - Max esegue lo script: i tre server Overpass non rispondono (errore 502 e pagine di errore). Aggiunto Nominatim come prima fonte, Overpass resta di riserva. Nuova versione da eseguire.
+- 16:03 - Max esegue la nuova versione: scaricati 7256 punti da Nominatim.
+- Confronto con ISTAT e con i sentieri della Regione, poi scelta di OpenStreetMap (D47). Rigenerati `confine-vda.ts` e `database/17_confine_dettagliato.sql`; aggiornati crediti e documenti.
+- Test (eseguiti da Claude): contorno valido, 3000 punti vicini al bordo, file 17 su PostgreSQL locale (anche rieseguito e con un punto fuori), type-check. NON fatto: Supabase, telefono, commit.
+- 16:12 - Max rinuncia ai dati della Regione (procedura troppo lunga): resta OpenStreetMap.
+- 16:15 - Alla richiesta di eseguire il file 17 e guardare confine, colori, tendine e foto sul telefono, Max risponde "fatto", senza segnalare problemi. Non ha detto quali prove ha fatto. Commit su `dev-studente-A`.
