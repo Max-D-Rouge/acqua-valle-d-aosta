@@ -21,8 +21,10 @@ Un test è una prova che una funzione faccia ciò che deve. Ne usiamo tre tipi: 
 | 2026-11-16 | Confine nell'app (Mayo) | Mayo, iPhone | funziona, secondo il suo messaggio |
 | 2026-11-16 | Controllo tipi dopo il merge di `dev-studente-B` | Claude | nessun errore nuovo (restano i 2 noti) |
 | 2026-11-12/16 | Mappa: satellite, 3D, icone, raggruppamento, segnalazione foto | Max, telefono | "funziona tutto"; Max ha segnalato lag nel cambio satellite/3D, poi corretto con livelli creati una volta; non dettagliato altro |
+| 2026-12-17 | Voti anonimi e timbri (`prove/18_19_prova_voti_e_timbri.sql`) | Claude, PostgreSQL locale con Supabase simulato | 14/14; da rieseguire su Supabase |
 
 ## Cosa NON è stato provato
+- **Traguardi e passaporto (D49, D50)**: visti solo in un browser con dati finti; fotocamera, caricamento della foto privata e lettura dal telefono non provati.
 - **Android**: mai provato da noi.
 - **Email di avviso** (PS-002): non affidabili; script da pubblicare di nuovo con "nuova versione" e log da leggere.
 - **Messaggi di blocco nell'app** (utente bloccato) e gli avvisi sul telefono: provato solo il database.

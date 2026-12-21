@@ -21,6 +21,11 @@ const SIMBOLI = {
   chiudi: { ios: 'xmark', android: 'close' },
   si: { ios: 'checkmark', android: 'check' },
   apri: { ios: 'chevron.down', android: 'expand_more' },
+  goccia: { ios: 'drop.fill', android: 'water_drop' },
+  scudo: { ios: 'checkmark.shield.fill', android: 'verified_user' },
+  passaporto: { ios: 'book.closed.fill', android: 'menu_book' },
+  timbro: { ios: 'checkmark.seal.fill', android: 'approval' },
+  avanti: { ios: 'chevron.right', android: 'chevron_right' },
   riduci: { ios: 'chevron.up', android: 'expand_less' },
 } satisfies Record<string, Exclude<SymbolViewProps['name'], string>>;
 

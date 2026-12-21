@@ -25,31 +25,34 @@ const DOMANDE: { campo: string; domanda: string; risposte: Risposta[] }[] = [
   { campo: 'stagionalita', domanda: 'Quando c\'è acqua?', risposte: [{ valore: 'tutto_anno', etichetta: "Tutto l'anno" }, { valore: 'stagionale', etichetta: 'Stagionale' }] },
 ];
 
-type Voto = { campo: string; valore: string; autore: string };
+// Quanti voti ha una risposta. Chi ha votato non si può sapere (database/18).
+type Conteggio = { campo: string; valore: string; voti: number };
 
 // Segnalazione "alla Waze": si scelgono più risposte insieme e si invia UNA segnalazione.
 // Sotto ogni domanda si vede come hanno votato gli altri, così si capisce se sono tutti d'accordo.
 // Quando 3 voti sono uguali il database aggiorna da solo il punto (database/04 e 05).
 export function SegnalaPunto({ puntoId, onFatto }: Props) {
   const { sessione } = useSessione();
-  const [voti, setVoti] = useState<Voto[]>([]);
+  const [voti, setVoti] = useState<Conteggio[]>([]);
   const [scelte, setScelte] = useState<Record<string, string>>({});
   const [messaggio, setMessaggio] = useState<string | null>(null);
   const [occupato, setOccupato] = useState(false);
   const utente = sessione?.user.id ?? null;
   const { fino: bloccoFino } = useBlocco(utente);
 
-  // Legge i voti già dati su questo punto e preseleziona i voti dell'utente.
+  // Legge quanti voti ha ogni risposta e preseleziona quelle dell'utente (può leggere solo i propri voti).
   const caricaVoti = useCallback(async () => {
-    const { data, error } = await supabase.from('segnalazioni').select('campo, valore, autore').eq('punto_id', puntoId);
+    const [{ data, error }, propri] = await Promise.all([
+      supabase.rpc('voti_punto', { punto: puntoId }),
+      utente ? supabase.from('segnalazioni').select('campo, valore').eq('punto_id', puntoId).eq('autore', utente) : null,
+    ]);
     if (error) {
       setMessaggio(`Non riesco a leggere le segnalazioni: ${error.message}`);
       return;
     }
-    const lista = data as Voto[];
-    setVoti(lista);
+    setVoti(data as Conteggio[]);
     const miei: Record<string, string> = {};
-    lista.filter((v) => v.autore === utente).forEach((v) => (miei[v.campo] = v.valore));
+    propri?.data?.forEach((v) => (miei[v.campo] = v.valore));
     setScelte(miei);
   }, [puntoId, utente]);
 
@@ -90,7 +93,7 @@ export function SegnalaPunto({ puntoId, onFatto }: Props) {
   function riassunto(campo: string, risposte: Risposta[]) {
     const dellaDomanda = voti.filter((v) => v.campo === campo);
     if (dellaDomanda.length === 0) return { testo: 'Nessun voto ancora', accordo: null as boolean | null };
-    const conteggi = risposte.map((r) => ({ etichetta: r.etichetta, n: dellaDomanda.filter((v) => v.valore === r.valore).length }));
+    const conteggi = risposte.map((r) => ({ etichetta: r.etichetta, n: dellaDomanda.find((v) => v.valore === r.valore)?.voti ?? 0 }));
     const diversi = conteggi.filter((c) => c.n > 0).length;
     const dettaglio = conteggi.map((c) => `${c.etichetta}: ${c.n}`).join(', ');
     const accordo = diversi === 1;

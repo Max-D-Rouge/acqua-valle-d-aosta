@@ -503,6 +503,9 @@ Priorità: **MVP** = prima versione; **P1** = subito dopo l'MVP; **P2** = utile,
 | RF-071 | Pagina "Informazioni": scopo, avviso potabilità, attribuzioni, regole dei contenuti, spiegazione semplice di quali dati personali vengono usati e come (§7) | MVP | — |
 | RF-072 | Ruolo amministratore (moderazione) | P3 / DA DECIDERE | domanda al docente |
 | RF-073 | Interfaccia anche in francese | P3 | — |
+| RF-074 | Notifiche sul telefono: quando qualcuno segnala un problema a una fontana, l'autore di quel punto riceve subito un avviso (richiesta da Max il 2026-12-17, NON implementata; altri destinatari e altri tipi di notifica da definire) | DA DECIDERE | RF-022, RF-052; tecnologia da verificare (Expo Go, account Apple) |
+| RF-075 | Traguardi nel Profilo: "Prima goccia" (1 punto aggiunto) e "Sentinella" (10 fontane diverse verificate). Scartato "Fotoreporter": la foto è già obbligatoria quando si aggiunge un punto (D49; codice scritto il 2026-12-17, da provare sul telefono; da confermare con Mayo) | P2 | RF-022, RF-050 |
+| RF-076 | Passaporto: libretto in cui l'utente colleziona i timbri delle fontane. Un timbro per fontana, solo entro 50 m e con una foto scattata sul momento; timbri e foto sono privati (D50; codice scritto il 2026-12-17, da provare sul telefono; da confermare con Mayo) | P2 | RF-022 |
 
 ---
 
@@ -601,6 +604,8 @@ Una funzione è **completata** quando tutti i suoi criteri sono verificati, il r
 | RF-037 | Avviso doppioni | | ✔ | P2 | Da definire |
 | — | Campi bottiglia, accesso, carrozzina, stagionalità, fonte potabilità | | ✔ | P1-P2 | Da definire |
 | RF-044/064/072/073 | Più foto, ricerca località, amministratore, francese | | ✔ | P3 | Da definire |
+| RF-074 | Notifiche in tempo reale per i problemi alle fontane | | ✔ | DA DECIDERE | Da definire |
+| RF-075/076 | Traguardi nel Profilo, passaporto con i timbri | | ✔ | P2 | `database/prove/18_19_prova_voti_e_timbri.sql` e prova sul telefono |
 
 ---
 

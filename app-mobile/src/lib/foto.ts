@@ -37,14 +37,15 @@ export function urlFoto(percorso: string, miniatura = false): string {
 
 // Controlla che l'utente sia nell'area del punto. Restituisce null se va bene, altrimenti il messaggio da mostrare.
 // La posizione viene letta una sola volta, solo per questo calcolo: non viene salvata né inviata a nessuno.
-export async function controllaArea(lat: number, lon: number): Promise<string | null> {
+// azione = cosa vuole fare l'utente, per i messaggi ("Puoi ... solo vicino al punto").
+export async function controllaArea(lat: number, lon: number, azione = 'aggiungere una foto'): Promise<string | null> {
   try {
     const permesso = await Location.requestForegroundPermissionsAsync();
-    if (permesso.status !== 'granted') return 'Per aggiungere una foto devo verificare che tu sia vicino al punto: serve il permesso di posizione.';
+    if (permesso.status !== 'granted') return `Per ${azione} devo verificare che tu sia vicino al punto: serve il permesso di posizione.`;
     const posizione = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.High });
     if ((posizione.coords.accuracy ?? 999) > PRECISIONE_MAX_M) return "La posizione non è abbastanza precisa. Vai all'aperto e riprova tra qualche secondo.";
     const distanza = distanzaM([posizione.coords.longitude, posizione.coords.latitude], [lon, lat]);
-    if (distanza > RAGGIO_AREA_M) return `Puoi aggiungere una foto solo vicino al punto (entro ${RAGGIO_AREA_M} m). Ora sei a circa ${Math.round(distanza / 10) * 10} m.`;
+    if (distanza > RAGGIO_AREA_M) return `Puoi ${azione} solo vicino al punto (entro ${RAGGIO_AREA_M} m). Ora sei a circa ${Math.round(distanza / 10) * 10} m.`;
     return null;
   } catch {
     return 'Non riesco a leggere la posizione. Riprova.';
@@ -66,7 +67,7 @@ export async function scattaFoto(): Promise<FotoScelta | null | { errore: string
 }
 
 // Riduce la foto (lato lungo = "lato" pixel) e la salva come JPEG.
-async function riduci(foto: FotoScelta, lato: number, qualita: number): Promise<string> {
+export async function riduci(foto: FotoScelta, lato: number, qualita: number): Promise<string> {
   const contesto = ImageManipulator.ImageManipulator.manipulate(foto.uri);
   if (Math.max(foto.width, foto.height) > lato) {
     contesto.resize(foto.width >= foto.height ? { width: lato } : { height: lato });
@@ -76,7 +77,7 @@ async function riduci(foto: FotoScelta, lato: number, qualita: number): Promise<
   return salvata.uri;
 }
 
-async function leggiByte(uri: string): Promise<ArrayBuffer> {
+export async function leggiByte(uri: string): Promise<ArrayBuffer> {
   const risposta = await fetch(uri);
   return risposta.arrayBuffer();
 }

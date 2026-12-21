@@ -1,12 +1,17 @@
 import { useState } from 'react';
-import { Alert, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, Text, ScrollView, TextInput, View } from 'react-native';
 
 import { Icona } from '@/components/icona';
+import { Passaporto } from '@/components/passaporto';
 import { Pulsante } from '@/components/pulsante';
-import { Palette, Raggio, Spacing } from '@/constants/theme';
+import { Traguardi } from '@/components/traguardi';
+import { BottomTabInset, Palette, Raggio, Spacing } from '@/constants/theme';
 import { useProfilo } from '@/hooks/use-profilo';
 import { useSessione } from '@/hooks/use-sessione';
+import { useTimbri } from '@/hooks/use-timbri';
+import { useTraguardi } from '@/hooks/use-traguardi';
 import { supabase } from '@/lib/supabase';
+import { eliminaFotoTimbri } from '@/lib/timbri';
 
 // Età minima per registrarsi (D40). È solo una dichiarazione dell'utente: l'età non viene verificata né salvata.
 const ETA_MINIMA = 14;
@@ -22,6 +27,9 @@ export default function ProfiloScreen() {
   const [nuovoNome, setNuovoNome] = useState('');
   const [cambiaNome, setCambiaNome] = useState(false);
   const [dichiaroEta, setDichiaroEta] = useState(false);
+  const conteggi = useTraguardi(sessione?.user.id ?? null);
+  const timbri = useTimbri(sessione?.user.id ?? null);
+  const [passaportoAperto, setPassaportoAperto] = useState(false);
 
   async function invia() {
     setMessaggio(null);
@@ -62,13 +70,17 @@ export default function ProfiloScreen() {
   function eliminaAccount() {
     Alert.alert(
       "Eliminare l'account?",
-      'I punti che hai aggiunto restano sulla mappa senza il tuo nome, con l\'avviso "da controllare". Il tuo nome utente e i tuoi voti vengono cancellati. Non si può annullare.',
+      'I punti che hai aggiunto restano sulla mappa senza il tuo nome, con l\'avviso "da controllare". Il tuo nome utente, i tuoi voti e il tuo passaporto con le sue foto vengono cancellati. Non si può annullare.',
       [
         { text: 'Annulla', style: 'cancel' },
         {
           text: 'Elimina',
           style: 'destructive',
           onPress: async () => {
+            if (sessione && !(await eliminaFotoTimbri(sessione.user.id))) {
+              setMessaggio('Non sono riuscito a cancellare le foto del passaporto, quindi non ho eliminato l\'account. Riprova.');
+              return;
+            }
             const { error } = await supabase.rpc('elimina_mio_account');
             if (error) setMessaggio(error.message);
             else await supabase.auth.signOut({ scope: 'local' });
@@ -121,13 +133,29 @@ export default function ProfiloScreen() {
       );
     }
     return (
-      <View style={styles.container}>
+      <ScrollView style={styles.sfondo} contentContainerStyle={styles.pagina}>
         <Text style={styles.titolo}>Profilo</Text>
         <Text style={styles.testo}>Nome utente (pubblico):</Text>
         <Text style={styles.email}>{nomeUtente ?? '...'}</Text>
         <Pressable onPress={() => { setCambiaNome(true); setNuovoNome(nomeUtente ?? ''); }}>
           <Text style={styles.link}>Cambia nome utente</Text>
         </Pressable>
+        {timbri ? (
+          <Pressable style={styles.passaporto} onPress={() => setPassaportoAperto(true)} accessibilityRole="button">
+            <Icona nome="passaporto" dimensione={26} colore={Palette.accento} />
+            <View style={styles.testiPassaporto}>
+              <Text style={styles.nomePassaporto}>Il mio passaporto</Text>
+              <Text style={styles.timbriPassaporto}>{timbri.length === 0 ? 'Prendi il tuo primo timbro' : timbri.length === 1 ? '1 timbro' : `${timbri.length} timbri`}</Text>
+            </View>
+            <Icona nome="avanti" dimensione={18} colore={Palette.cielo} />
+          </Pressable>
+        ) : null}
+        {conteggi ? (
+          <>
+            <Text style={styles.sezione}>Traguardi</Text>
+            <Traguardi conteggi={conteggi} />
+          </>
+        ) : null}
         <Text style={styles.testo}>Email (solo tu la vedi):</Text>
         <Text style={styles.email}>{sessione.user.email}</Text>
         <Pulsante testo="Esci" tipo="secondario" onPress={esci} />
@@ -135,7 +163,8 @@ export default function ProfiloScreen() {
         <Pressable onPress={eliminaAccount}>
           <Text style={styles.eliminare}>Elimina account</Text>
         </Pressable>
-      </View>
+        {timbri ? <Passaporto visibile={passaportoAperto} nomeUtente={nomeUtente ?? ''} timbri={timbri} onChiudi={() => setPassaportoAperto(false)} /> : null}
+      </ScrollView>
     );
   }
 
@@ -180,6 +209,13 @@ export default function ProfiloScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1, justifyContent: 'center', backgroundColor: Palette.sfondo, padding: Spacing.four, gap: Spacing.three },
+  sfondo: { flex: 1, backgroundColor: Palette.sfondo },
+  pagina: { flexGrow: 1, justifyContent: 'center', padding: Spacing.four, paddingTop: Spacing.six, paddingBottom: BottomTabInset + Spacing.five, gap: Spacing.three },
+  sezione: { fontSize: 18, fontWeight: '700', color: Palette.secondario, marginTop: Spacing.two },
+  passaporto: { flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Palette.secondario, borderRadius: Raggio.grande, padding: Spacing.three },
+  testiPassaporto: { flex: 1, gap: 2 },
+  nomePassaporto: { fontSize: 17, fontWeight: '700', color: Palette.superficie },
+  timbriPassaporto: { fontSize: 14, color: Palette.cielo },
   titolo: { fontSize: 28, fontWeight: '700', color: Palette.secondario },
   testo: { fontSize: 16, color: Palette.testo },
   email: { fontSize: 18, fontWeight: '600', color: Palette.secondario },

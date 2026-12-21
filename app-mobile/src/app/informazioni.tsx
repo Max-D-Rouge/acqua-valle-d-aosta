@@ -64,6 +64,18 @@ export default function InformazioniScreen() {
         </Text>
       </Tendina>
 
+      <Tendina titolo="Passaporto e traguardi">
+        <Text style={styles.testo}>
+          Per avere un timbro devi essere vicino alla fontana e scattare una foto sul momento. La posizione serve una
+          volta sola per verificarlo e non viene salvata. Del timbro salviamo la fontana e il giorno; insieme alla foto
+          il servizio che la conserva (Supabase) registra anche l'ora del caricamento.
+        </Text>
+        <Text style={styles.testo}>
+          Timbri, foto e traguardi li vedi solo tu. Gli amministratori dell'app possono vedere timbri e foto dal
+          pannello di gestione. Se elimini l'account vengono cancellati.
+        </Text>
+      </Tendina>
+
       <Tendina titolo="Mappa">
         <Text style={styles.testo}>
           Per mostrare la mappa il telefono scarica le immagini da server esterni (OpenFreeMap, EOX, AGEA, AWS): questi

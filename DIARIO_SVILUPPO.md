@@ -1108,3 +1108,26 @@ Nessuno (da fare a cura di Max).
 - Test (eseguiti da Claude): contorno valido, 3000 punti vicini al bordo, file 17 su PostgreSQL locale (anche rieseguito e con un punto fuori), type-check. NON fatto: Supabase, telefono, commit.
 - 16:12 - Max rinuncia ai dati della Regione (procedura troppo lunga): resta OpenStreetMap.
 - 16:15 - Alla richiesta di eseguire il file 17 e guardare confine, colori, tendine e foto sul telefono, Max risponde "fatto", senza segnalare problemi. Non ha detto quali prove ha fatto. Commit su `dev-studente-A`.
+
+## 2026-12-17 (16:45) - Studente A (Max) - Voti anonimi, traguardi e passaporto (D48, D49, D50)
+- Richiesta di Max: rendere l'app più simile a un gioco, con traguardi nel Profilo e un passaporto di timbri. Durante il lavoro Max ha chiesto che per timbrare serva una foto, non solo la posizione.
+- Creati: `database/18_voti_privati.sql`, `database/19_timbri.sql`, `database/prove/18_19_prova_voti_e_timbri.sql`, `lib/timbri.ts`, `lib/traguardi.ts`, `hooks/use-timbri.ts`, `hooks/use-traguardi.ts`, `components/traguardi.tsx`, `components/passaporto.tsx`, `components/timbra-punto.tsx`.
+- Modificati: `profilo.tsx`, `informazioni.tsx`, `scheda-punto.tsx`, `segnala-punto.tsx`, `icona.tsx`, `lib/foto.ts`.
+- Problema trovato: chiunque poteva leggere chi aveva votato cosa (contro SEC-013). Soluzione: D48.
+- Test (eseguiti da Claude): file 18 e 19 e relativa prova su un PostgreSQL locale con le parti di Supabase simulate, 14 controlli su 14; schermate viste in un browser con dati finti; type-check senza errori nuovi.
+- NON fatto: esecuzione su Supabase, prova sul telefono (fotocamera e foto private comprese), commit.
+- Cosa abbiamo imparato: una regola importante (niente timbro senza foto) va messa nel database, non solo nell'app.
+- Attività successive: eseguire i file 18 e 19, provare sul telefono, sentire Mayo. Segnate per dopo le notifiche (RF-074).
+
+## 2026-12-17 (19:10) - Studente A (Max) - Confine spento per un test (TEMPORANEO)
+- Richiesta di Max: togliere il confine della valle per un test e rimetterlo quando lo dirà.
+- Modificati: `lib/confini.ts` (`CONFINE_ATTIVO = false`), `mappa.tsx` (linea nascosta). Creati: `database/prove/confine_1_spegni.sql` e `confine_2_riaccendi.sql`.
+- 19:08 - Max chiede di rimetterlo: `confini.ts` e `mappa.tsx` riportati alla versione dell'ultimo commit. Esito del test non riferito.
+- `confine_2_riaccendi.sql` serve solo se su Supabase era stato eseguito `confine_1_spegni.sql` (non risulta).
+- Test (Claude): i due script su un PostgreSQL locale, con un confine semplificato: spegnimento, blocco se resta un punto fuori, riaccensione.
+
+## 2026-12-18 (12:05) - Studente A (Max) - Pulsante "Timbra" non visibile
+- Problema (Max): nella scheda della fontana manca il pulsante per timbrare.
+- Causa trovata nel codice: senza accesso o con un errore del database il pulsante spariva senza spiegazioni. Causa probabile nel caso di Max: file 19 non eseguito su Supabase. Max riferisce poi "fatto", senza dettagli.
+- Soluzione: al posto del pulsante compare il motivo ("Accedi dal Profilo...", "manca la tabella nel database"...). Modificati: `timbra-punto.tsx`, `lib/timbri.ts`.
+- Test: type-check (Claude). NON provato sul telefono. Nessun commit.

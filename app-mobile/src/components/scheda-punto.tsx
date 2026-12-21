@@ -8,6 +8,7 @@ import { Pulsante } from '@/components/pulsante';
 import { Scheda } from '@/components/scheda';
 import { SegnalaPunto } from '@/components/segnala-punto';
 import { SegnalaUtente } from '@/components/segnala-utente';
+import { TimbraPunto } from '@/components/timbra-punto';
 import { Palette, Raggio } from '@/constants/theme';
 import type { Potabilita, PuntoAcqua, TipoPunto } from '@/data/punti';
 import { useFoto } from '@/hooks/use-foto';
@@ -105,6 +106,8 @@ export function SchedaPunto({ punto, ricarica, bottom, onPercorso }: Props) {
         <Pulsante style={styles.meta} icona="piedi" testo="A piedi" onPress={() => onPercorso(punto, 'piedi')} />
         <Pulsante style={styles.meta} icona="auto" testo="In auto" tipo="secondario" onPress={() => onPercorso(punto, 'auto')} />
       </View>
+
+      <TimbraPunto puntoId={punto.id} lat={punto.lat} lon={punto.lon} />
 
       <Pressable style={styles.espandi} onPress={() => setAperta(!aperta)} accessibilityRole="button" accessibilityState={{ expanded: aperta }}>
         <Text style={styles.testoEspandi}>{aperta ? 'Meno informazioni' : 'Maggiori informazioni'}</Text>

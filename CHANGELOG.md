@@ -6,6 +6,12 @@ La prima versione (0.1.0) verrà registrata quando il progetto dell'app sarà cr
 
 ## [Non rilasciato] - app Expo (`app-mobile/`, ramo `dev-studente-A`)
 
+- Privacy: i voti sulle fontane sono anonimi, si vedono solo i totali (D48). Richiede `database/18_voti_privati.sql`, NON ancora eseguito su Supabase.
+
+- Profilo: traguardi "Prima goccia" e "Sentinella" (D49). Non ancora provato sul telefono.
+
+- Passaporto delle fontane: un timbro per ogni fontana visitata, con una foto scattata sul posto (D50). Richiede `database/19_timbri.sql`, NON ancora eseguito su Supabase. Non ancora provato sul telefono.
+
 - Database: `15_confine_vero_postgis.sql` (controllo col confine vero della Valle d'Aosta con PostGIS, al posto del rettangolo) e relativa prova. Eseguito su Supabase e provato (14/14) (D38).
 
 - Percorso a piedi: avviso con i metri di statale e il tratto più lungo (avviso forte se lungo), pulsante per scegliere tra percorso diretto e alternativo che evita la statale (D36). Provato sul telefono da Max.

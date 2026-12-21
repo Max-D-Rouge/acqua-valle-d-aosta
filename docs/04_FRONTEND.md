@@ -25,6 +25,8 @@ Un'unica base di codice per iOS e Android, senza dover imparare due linguaggi (D
 | Aggiungere un punto / un avviso | `components/form-punto.tsx`, `form-avviso.tsx` |
 | Percorso e navigazione | `scheda-percorso.tsx`, `scheda-navigazione.tsx`, `hooks/use-navigazione.ts` |
 | Segnalare un utente / un punto / una foto | `segnala-utente.tsx`, `segnala-punto.tsx`, `foto-punto.tsx` |
+| Traguardi nel Profilo | `components/traguardi.tsx`, `hooks/use-traguardi.ts`, `lib/traguardi.ts` |
+| Passaporto e timbri | `components/passaporto.tsx`, `timbra-punto.tsx`, `hooks/use-timbri.ts`, `lib/timbri.ts` |
 | Blocco utente | `hooks/use-blocco.ts` |
 
 `app/index.tsx` è la schermata centrale: tiene lo stato di punto scelto, percorso, navigazione, avvisi, e decide quale scheda mostrare.

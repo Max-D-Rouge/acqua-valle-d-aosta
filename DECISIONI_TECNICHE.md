@@ -1082,3 +1082,59 @@ Differenza tra i due contorni: metà del confine entro 29 m, il 90% entro 126 m,
 - Il file dell'app passa da 20 a 137 KB.
 - Non è un'indicazione legale. Se si ottengono i dati della Regione si possono confrontare.
 - Il file 17 va eseguito ogni volta che si rigenera il contorno, altrimenti app e database danno risposte diverse vicino al bordo.
+
+## D48 - Voti anonimi (2026-12-17; richiesta da Max; da confermare con Mayo)
+
+### Problema
+La tabella `segnalazioni` era leggibile da tutti, anche senza account, con autore e data di ogni voto: si poteva capire dove era stata una persona. Era contro SEC-013.
+
+### Alternative
+- Nascondere solo la colonna autore: l'app però ne ha bisogno per mostrare a ognuno i propri voti.
+- Far leggere a ognuno solo i propri voti e dare i totali con una funzione (scelta).
+
+### Scelta
+`database/18_voti_privati.sql`: nuova regola di lettura e funzione `voti_punto(punto)`, che restituisce solo risposta e numero di voti.
+
+### Conseguenze
+- Una versione dell'app precedente a questa modifica mostra solo i propri voti, non i totali: app e database vanno aggiornati insieme.
+- Con un solo voto il totale rivela cosa è stato votato, ma non da chi.
+- SEC-013 resta non rispettato per l'autore dei **punti** e delle **foto** (`punti.autore`, `foto_punti.autore` sono pubblici, e per i punti l'app mostra il nome utente). Da decidere: cambiare il requisito o il database.
+
+## D49 - Traguardi (2026-12-17; richiesta da Max; da confermare con Mayo)
+
+### Problema
+Rendere l'app più simile a un gioco, per invogliare ad aggiungere e verificare fontane.
+
+### Alternative
+- Classifica pubblica: scartata, spinge a inserire dati falsi, e qui si parla di acqua potabile.
+- Traguardo "Fotoreporter": scartato da Max, la foto è già obbligatoria.
+- Traguardi personali calcolati dai dati che ci sono già (scelta).
+
+### Scelta
+Elenco in `lib/traguardi.ts`, conteggi in `hooks/use-traguardi.ts`. Non si salva nulla di nuovo: si conta ogni volta che si apre il Profilo.
+
+### Conseguenze
+- "Sentinella" conta le fontane diverse, qualunque sia la risposta: non si premia chi dice "potabile".
+- Se un punto viene eliminato il conteggio scende, quindi un traguardo può tornare non raggiunto.
+
+## D50 - Passaporto con i timbri (2026-12-17; richiesta da Max; da confermare con Mayo)
+
+### Problema
+Collezionare le fontane visitate, in modo che il timbro valga davvero come "ci sono stato".
+
+### Alternative
+- Solo posizione GPS: scartata da Max, basterebbe trovarsi nell'area.
+- Foto pubblica insieme a quelle del punto: consumerebbe i 5 posti disponibili e mostrerebbe a tutti chi è stato lì.
+- Posizione entro 50 m più una foto scattata sul momento, privata (scelta).
+
+### Scelta
+`database/19_timbri.sql`: tabella `timbri` (utente, punto, giorno) e contenitore privato `timbri` per le foto. Il database accetta il timbro solo se la foto di quel punto è già stata caricata. Nell'app: `lib/timbri.ts`, `timbra-punto.tsx`, `passaporto.tsx`.
+
+### Motivazione
+Con la regola nel database, il timbro senza foto è impossibile anche per chi non passa dall'app. Le foto sono ridotte a 400 px per occupare poco spazio.
+
+### Conseguenze e limiti
+- Nessuno controlla che nella foto ci sia davvero la fontana: lo potrebbe fare in futuro il modello di D41.
+- I 50 m sono controllati solo dal telefono: un utente esperto può aggirarli. È accettabile perché il passaporto è personale.
+- Nella tabella c'è solo il giorno, ma Supabase registra anche l'ora di caricamento di ogni file.
+- Le foto si cancellano dall'app prima di eliminare l'account. Se invece viene eliminato un punto, la foto del timbro resta nel contenitore.
